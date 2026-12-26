@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": { "includes": ["src/**", "test/**", "site/albums/client/**", "site/nav.ts", "e2e/**", "*.ts", "*.mjs"] },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": { "enabled": true },
+  "overrides": [
+    {
+      // The card's icon links are named by aria-label; its stars are buttons playing radios (a radio
+      // group you can tap); and hovering the stars only previews a rating, it doesn't do anything.
+      "includes": ["site/albums/client/Card.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": { "useAnchorContent": "off", "useSemanticElements": "off", "useKeyWithMouseEvents": "off" }
+        }
+      }
+    }
+  ]
+}

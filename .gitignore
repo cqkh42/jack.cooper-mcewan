@@ -1,0 +1,23 @@
+# Node and Wrangler
+node_modules/
+.wrangler/
+.dev.vars
+
+# Build output
+_site/
+
+# Playwright
+test-results/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local environment and editors
+.env
+.DS_Store
+.ipynb_checkpoints/
+
+# Astro
+.astro/

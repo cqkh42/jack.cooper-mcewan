@@ -1,0 +1,82 @@
+/* The look every page shares: Tailwind, the colours (dark and light), fonts, and the controls. */
+@import "tailwindcss" source("../");
+
+@theme {
+  --color-bg: #0e0e0f;
+  --color-bar: rgba(38, 38, 40, .86);
+  --color-tab: #2c2c2e;
+  --color-card: #1c1c1e;
+  --color-tile: #19191b;
+  --color-line: rgba(255, 255, 255, .08);
+  --color-control: rgba(255, 255, 255, .06);
+  --color-control-hover: rgba(255, 255, 255, .1);
+  --color-text: #f1f1f2;
+  --color-muted: #8d8d93;
+  /* Unlit stars and heart on the album card: 3.8:1 against it. */
+  --color-off: #767679;
+  --color-gold: #ffd23f;
+  --color-fav: #ff5c7a;
+  --color-spotify: #1ed760;
+  --color-error: #ff8f87;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* The shared look of every control. */
+@utility surface {
+  height: 36px;
+  border-radius: 10px;
+  background: var(--color-control);
+  border: 1px solid var(--color-line);
+  box-shadow: inset 0 1px 0 rgb(var(--ink) / .04);
+  transition: background .15s, border-color .15s;
+  &:hover { background: var(--color-control-hover); }
+}
+
+/* Visually hidden, still read out. */
+@utility sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --ink: 255 255 255; /* tints over the background: rgb(var(--ink) / .1) */
+    /* The notch, status bar and home indicator, which pages draw under (viewport-fit=cover). */
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+  }
+  body {
+    background: var(--color-bg); color: var(--color-text);
+    font: 14px/1.4 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid rgb(var(--ink) / .7); outline-offset: 2px; }
+  button { cursor: pointer; }
+}
+
+/* Unlayered, so it beats @theme's values. Paper is light either way. */
+@media (prefers-color-scheme: light), print {
+  :root {
+    color-scheme: light;
+    --ink: 0 0 0;
+    --color-bg: #f5f5f7;
+    --color-bar: rgba(255, 255, 255, .86);
+    --color-tab: #fff;
+    --color-card: #fff;
+    --color-tile: #e6e6ea;
+    --color-line: rgba(0, 0, 0, .1);
+    --color-control: rgba(0, 0, 0, .04);
+    --color-control-hover: rgba(0, 0, 0, .08);
+    --color-text: #1a1a1c;
+    --color-muted: #65656b;
+    --color-off: #8a8a8f;
+    --color-gold: #a86f00;
+    --color-fav: #d81e4a;
+    --color-spotify: #14803a;
+    --color-error: #b3261e;
+  }
+}

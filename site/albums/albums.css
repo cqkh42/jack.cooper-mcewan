@@ -1,0 +1,273 @@
+/* The albums page only. Colours, fonts and the controls' shared look come from styles/theme.css. */
+@layer theme, base, components, utilities; /* the same order as Tailwind's, whichever file loads first */
+
+@layer base {
+  /* Keep a tile focused from the keyboard clear of the sticky bar (--bar-h is set by the script). */
+  html {
+    scroll-padding-top: var(--bar-h, 0px);
+    /* Keep room for the scrollbar, so covers don't change size when a search leaves too few to scroll. */
+    scrollbar-gutter: stable;
+  }
+}
+
+/* Opened from the home screen the albums are an app of their own, without the site's links. */
+@media (display-mode: standalone) { .site-nav { display: none; } }
+
+@layer components {
+  #bleed { display: none; } /* phones only: see the end of the file */
+
+  /* Selects: no native chrome, a chevron drawn beside them. */
+  .select select {
+    appearance: none; width: 100%;
+    font: inherit; font-size: 14px; font-weight: 500; color: var(--color-text);
+    padding: 0 36px 0 12px; cursor: pointer;
+  }
+  .select option { background: var(--color-card); }
+
+  /* Search: 16px stops iOS Safari zooming the page when the field takes focus. */
+  input[type=search] {
+    appearance: none; width: 100%; margin: 0;
+    font: inherit; font-size: 16px; font-weight: 500; color: var(--color-text);
+    padding: 0 10px 0 34px;
+  }
+  @media (hover: hover) and (pointer: fine) { input[type=search] { font-size: 14px; } }
+  input[type=search]::placeholder { color: var(--color-muted); font-weight: 400; opacity: 1; }
+  input[type=search]::-webkit-search-decoration { appearance: none; }
+  input[type=search]::-webkit-search-cancel-button { opacity: .5; cursor: pointer; }
+  input[type=search]::-webkit-search-cancel-button:hover { opacity: .85; }
+  input[type=search]:focus-visible { outline-offset: 0; }
+
+  /* The Order box: a segmented control, or a single Shuffle button. */
+  .segmented button {
+    display: flex; align-items: center; gap: 6px;
+    height: 100%; padding: 0 12px; border-radius: 7px;
+    font-size: 13px; font-weight: 500; white-space: nowrap;
+    color: var(--color-muted); transition: background .2s var(--ease-out), color .2s var(--ease-out);
+  }
+  .segmented button:hover { color: var(--color-text); }
+  .segmented button[aria-pressed="true"] { color: var(--color-bg); background: var(--color-text); box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+  .segmented button.shuffle { color: var(--color-text); }
+  .segmented button.shuffle:active svg { transform: rotate(-180deg); }
+  .segmented svg { transition: transform .35s var(--ease-out); }
+  @media (max-width: 600px) { .segmented button span { display: none; } }
+
+  /* The size slider. */
+  .slider svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  input[type=range] {
+    --fill: 20%;
+    flex: 1; min-width: 0; height: 18px; margin: 0;
+    appearance: none; background: transparent; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 4px;
+    background: linear-gradient(to right, var(--color-text) var(--fill), rgb(var(--ink) / .14) var(--fill));
+  }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: rgb(var(--ink) / .14); }
+  input[type=range]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--color-text); }
+  input[type=range]::-webkit-slider-thumb {
+    appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%;
+    background: #fff; border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, .5), 0 0 0 4px rgb(var(--ink) / .08);
+    transition: transform .15s var(--ease-out);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .5), 0 0 0 4px rgb(var(--ink) / .08);
+  }
+  input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
+  input[type=range]:focus-visible { outline: none; }
+  input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgb(var(--ink) / .35); }
+
+  /* The bar folds away behind a little tab hanging from the middle of its bottom edge, leaving
+     just the tab peeking down from the top of the screen; tapping it brings the bar back. */
+  header.scrolled { box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .7); }
+  /* header.folded is at the end of the file, outside the layers, so it beats the bar's utilities. */
+  /* A bigger invisible target than the tab itself, for thumbs. */
+  .fold::before { content: ""; position: absolute; inset: -6px -14px -14px; }
+
+  /* Tiles. Kept as plain classes rather than utilities: there are 1,101 of them. */
+  #grid {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: 0;
+    grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr));
+  }
+  #grid > li {
+    position: relative; aspect-ratio: 1 / 1; background: var(--color-tile); overflow: hidden;
+    /* Off-screen tiles skip rendering. Width comes from the grid track and height from aspect-ratio,
+       so this doesn't move anything; "auto" remembers each tile's last real size. */
+    content-visibility: auto; contain-intrinsic-size: auto 120px;
+  }
+  #grid > li > a { display: block; width: 100%; height: 100%; color: inherit; text-decoration: none; }
+  #grid img {
+    display: block; width: 100%; height: 100%; max-width: none; object-fit: cover;
+    color: transparent; font-size: 0;
+    opacity: 0; transition: opacity .4s var(--ease-out), transform .5s var(--ease-out), filter .3s var(--ease-out);
+  }
+  #grid img.in { opacity: 1; }
+  @media (hover: hover) {
+    #grid a:hover img { transform: scale(1.05); filter: brightness(1.08); }
+  }
+  /* A two-tone ring drawn over the cover, so focus shows on light and dark covers alike. */
+  #grid a:focus-visible { outline: none; }
+  #grid a:focus-visible::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px rgba(0, 0, 0, .6);
+  }
+  /* No cover, or one that failed to load: the title and artist on a plain tile. */
+  #grid li.failed img { display: none; }
+  .missing {
+    display: grid; place-content: center; gap: 3px; height: 100%; padding: 10px;
+    text-align: center; background: var(--color-tile); overflow: hidden;
+  }
+  .missing span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+  .missing span:first-child { font-size: 12.5px; font-weight: 600; line-height: 1.25; color: var(--color-text); }
+  .missing span + span { -webkit-line-clamp: 2; font-size: 11.5px; color: var(--color-muted); }
+
+  /* The badge on a rated tile, shown with its cover: once the image has faded in, or straight
+     away on a tile whose cover is missing or failed to load. */
+  .badge {
+    position: absolute; left: 6px; bottom: 6px; z-index: 1;
+    display: flex; align-items: center; gap: 4px;
+    padding: 2px 7px 2px 6px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; line-height: 18px; color: #fff;
+    background: rgba(14, 14, 15, .72); backdrop-filter: blur(8px);
+    pointer-events: none;
+    opacity: 0; transition: opacity .4s var(--ease-out);
+  }
+  #grid li:has(img.in) .badge, #grid li.failed .badge, #grid li:not(:has(img)) .badge { opacity: 1; }
+  .badge > span { display: flex; align-items: center; gap: 4px; }
+  .badge svg { display: block; }
+  .badge .fav { color: #ff5c7a; } /* on a dark pill in both schemes */
+  .badge .star { color: #ffd23f; }
+
+  /* Sorting by rating: a full-width row between rated and unrated albums. */
+  #grid > li.divider {
+    grid-column: 1 / -1; aspect-ratio: auto; background: none; content-visibility: visible;
+    padding: 28px 12px 12px; font-size: 13px; font-weight: 600; color: var(--color-muted);
+  }
+
+  /* The album card. Explicit cover sizes, not height: 100% (which Safari resolves against the
+     dialog and stretches the cover). On short screens the box gets shorter than it is wide and
+     the cover letterboxes rather than crops. */
+  #card {
+    /* Centred in, and never bigger than, the part of the screen clear of the notch. */
+    --d-vw: calc(100vw - var(--safe-l) - var(--safe-r));
+    --d-vh: calc(100dvh - var(--safe-t) - var(--safe-b));
+    inset: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+    --d-w: min(380px, calc(var(--d-vw) - 32px)); width: var(--d-w); max-height: calc(var(--d-vh) - 24px);
+  }
+  #card::backdrop { background: rgba(0, 0, 0, .55); backdrop-filter: blur(4px); }
+  #card[open] { animation: pop .22s var(--ease-out); }
+  /* showModal() focuses the first control, and Safari and Chrome draw a focus ring round the
+     close button on open. Focus the dialog itself instead, with no ring; Tab still reaches ×. */
+  #card:focus-visible { outline: none; }
+  .d-cover { display: block; width: 100%; height: min(calc(var(--d-w) - 2px), 56dvh); object-fit: contain; background: var(--color-tile); }
+  /* Phones in landscape: cover beside the details. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    #card { --d-w: min(640px, calc(var(--d-vw) - 32px)); }
+    #card[open] > .d-root { display: flex; align-items: stretch; }
+    .d-cover { flex: none; width: min(calc(var(--d-vh) - 26px), 300px); height: min(calc(var(--d-vh) - 26px), 300px); }
+    .d-body { flex: 1; min-width: 0; align-content: center; }
+    .d-close { left: 10px; right: auto; }
+  }
+  /* The Wikipedia mark's W. */
+  .wiki text { font: 600 15.5px/1 "Linux Libertine", "Hoefler Text", Georgia, "Times New Roman", serif; fill: var(--color-card); }
+
+  #toast {
+    position: fixed; z-index: 3; bottom: calc(var(--safe-b) + 16px); left: 50%; transform: translateX(-50%);
+    width: max-content; max-width: min(480px, calc(100vw - 24px));
+  }
+
+  .stars-edit button { color: var(--color-off); }
+  .stars-edit button.on { color: var(--color-gold); }
+
+  /* Hovering previews a rating in a paler gold than a saved one. After a click the preview is
+     dropped (.settled) until the pointer moves, so the stars show what was actually saved. */
+  @media (hover: hover) {
+    .stars-edit:not(.settled):hover button { color: var(--color-off); }
+    .stars-edit:not(.settled):hover button.hover { color: color-mix(in srgb, var(--color-gold) 55%, transparent); }
+  }
+}
+
+/* Folded, the bar drops its border and background, leaving only the tab. Under a notch it stays as
+   tall as the status bar, so the first row starts below it and then scrolls up behind it; a soft
+   shade keeps the clock readable over pale covers. Unlayered, so it wins over the utility classes
+   on <header>. */
+header.folded {
+  padding: var(--safe-t) 0 0; border-bottom: 0; box-shadow: none; backdrop-filter: none;
+  background: linear-gradient(rgba(0, 0, 0, .5), transparent);
+  pointer-events: none;
+}
+header.folded .fold { pointer-events: auto; }
+header.folded > :not(.fold) { display: none !important; }
+header.folded .fold svg { transform: rotate(180deg); }
+
+/* Phones: the bar sits at the bottom, in reach of a thumb, with its tab on its top edge. Folded, the
+   tab is a pill floating above the home indicator. The covers get the top of the screen. */
+@media (max-width: 600px), (max-height: 520px) {
+  html { scroll-padding: var(--safe-t) 0 var(--bar-h, 0px); }
+  main { padding-top: var(--safe-t); padding-bottom: var(--bar-h, 0px); }
+  #toast { bottom: calc(var(--bar-h, 0px) + 40px); } /* clear of the bar and its tab */
+  header.folded ~ main { padding-bottom: calc(var(--bar-h, 0px) + 48px); }
+  /* iOS 26 blurs and darkens whatever is behind the status bar, so the page adds nothing of its own (two
+     lots look murky). Older versions, told apart by anchor-name, need a shade to keep the clock readable. */
+  @supports not (anchor-name: --a) {
+    body::before {
+      content: ""; position: fixed; inset: 0 0 auto; z-index: 1; height: var(--safe-t); pointer-events: none;
+      background: linear-gradient(rgba(0, 0, 0, .5), transparent);
+    }
+    #bleed::after { content: ""; position: absolute; inset: 0; backdrop-filter: blur(10px); }
+  }
+
+  header {
+    position: fixed; inset: auto 0 var(--keyboard, 0px);
+    padding-top: 14px; padding-bottom: max(12px, calc(var(--safe-b) + 4px));
+    border-top: 1px solid var(--color-line); border-bottom: 0;
+  }
+  header, header.scrolled { box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, .7); }
+  header.slides:not(.folded) { animation: slide-up .25s var(--ease-out); }
+  header .fold {
+    top: auto; bottom: 100%; width: 72px; height: 28px; padding: 2px 0 0;
+    border-width: 1px 1px 0; border-radius: 14px 14px 0 0;
+    background: var(--color-tab); /* solid: the bar's own blur stops the tab blurring the covers behind it */
+  }
+  header .fold::before { inset: -14px -14px -4px; }
+  header .fold svg { transform: rotate(180deg); }
+
+  header.folded { padding: max(12px, var(--safe-b)) 0 0; border: 0; background: none; box-shadow: none; }
+  header.folded .fold { height: 34px; padding: 0; border-width: 1px; border-radius: 17px; box-shadow: 0 4px 16px rgba(0, 0, 0, .45); }
+  header.folded .fold::before { inset: -8px -14px; }
+  header.folded .fold svg { transform: none; }
+
+  /* The first row's covers, mirrored, behind the status bar (drawn by the script). */
+  main { position: relative; }
+  #bleed {
+    display: grid; align-content: end; overflow: hidden;
+    position: absolute; inset: 0 var(--safe-r) auto var(--safe-l); height: var(--safe-t);
+  }
+  #bleed img {
+    width: 100%; max-width: none; aspect-ratio: 1; object-fit: cover; transform: scaleY(-1);
+    opacity: 0; transition: opacity .4s var(--ease-out);
+  }
+  #bleed img.in { opacity: 1; }
+
+  /* Searching: no bar, just the box as a floating pill, to match iOS's own above the keyboard. */
+  header.typing {
+    padding: 0 15px 2px; border: 0; background: none; box-shadow: none; backdrop-filter: none;
+    pointer-events: none;
+  }
+  header.typing #q {
+    height: 46px; padding-left: 42px; padding-right: 16px; border-radius: 23px; outline: none; pointer-events: auto;
+    background: var(--color-bar); border-color: rgb(var(--ink) / .14);
+    backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 4px 20px rgba(0, 0, 0, .35);
+  }
+  header.typing :has(> #q) svg { left: 17px; z-index: 1; }
+  header.typing > :not(:has(#q)) { display: none; }
+  header.typing > :has(#q) > span:first-child { display: none; }
+}
+
+@keyframes slide-up { from { transform: translateY(100%); } }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

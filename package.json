@@ -1,0 +1,45 @@
+{
+  "name": "jack-cooper-mcewan",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p site && tsc --noEmit -p e2e",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply albums --local",
+    "db:migrate:remote": "wrangler d1 migrations apply albums --remote",
+    "db:sync-sql": "python3 scripts/sync_sql.py",
+    "test": "vitest run",
+    "test:page": "playwright test",
+    "lint": "biome lint"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.9.1",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.23",
+    "jose": "^6.3.0",
+    "js-yaml": "^5.6.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@cloudflare/vitest-plugin": "^1.10.3",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@playwright/test": "^1.63.0",
+    "@preact/signals": "^2.11.4",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "astro": "^7.4.14",
+    "drizzle-kit": "^0.31.11",
+    "preact": "^11.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  },
+  "packageManager": "npm@10.9.9",
+  "engines": {
+    "node": ">=22"
+  }
+}
