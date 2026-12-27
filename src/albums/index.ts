@@ -9,9 +9,8 @@ import { ALBUMS_EDGE_TTL, type AlbumRow, type Me, type RatingRow } from './api';
 import { accessConfig, accessUser, devWrites, requireAccess } from './auth';
 import type { AppEnv } from './env';
 import { albumLists, albums, lists, ratings } from './schema';
-import { albumIdParam, listQuery, ratingBody } from './validation';
+import { albumIdParam, ratingBody } from './validation';
 
-const DEFAULT_LIST = '1001albums';
 /** The page these routes belong to; src/index.ts mounts them under the same path. */
 const HOME = '/albums';
 
@@ -40,47 +39,66 @@ const ratingOf = async (db: DrizzleD1Database, albumId: number) => {
   return row && ({ ...row, favourite: Boolean(row.favourite) } satisfies RatingRow);
 };
 
-/** The edge-cache key for one list's albums, independent of the query string the page used. */
-const albumsCacheKey = (requestUrl: string, slug: string) =>
-  new Request(new URL(`/albums/api/albums?list=${encodeURIComponent(slug)}`, requestUrl).toString());
+/** The edge-cache key for the albums, independent of the query string the page used. */
+const albumsCacheKey = (requestUrl: string) => new Request(new URL('/albums/api/albums', requestUrl).toString());
 
 const albumExists = async (db: DrizzleD1Database, albumId: number) =>
   (await db.select({ id: albums.id }).from(albums).where(eq(albums.id, albumId))).length > 0;
 
 /** Read-only and public: anyone can see the albums and ratings. */
 const api = new Hono<AppEnv>()
-  /** Every album on a list (default 1001albums), with its covers, links, running time and rating: the page draws its tiles from it. */
-  .get('/albums', zValidator('query', listQuery, invalid), async (c) => {
-    const slug = c.req.valid('query').list ?? DEFAULT_LIST;
-    const key = albumsCacheKey(c.req.url, slug);
+  /**
+   * Every album on any list, once each, with its covers, links, running time, rating and the lists it's on:
+   * the page draws its tiles from it.
+   */
+  .get('/albums', async (c) => {
+    const key = albumsCacheKey(c.req.url);
     const cached = await caches.default.match(key);
     if (cached) return new Response(cached.body, cached);
 
     const db = drizzle(c.env.DB);
-    const [list] = await db.select({ id: lists.id }).from(lists).where(eq(lists.slug, slug));
-    if (!list) return c.json({ error: 'No such list' }, 404);
-    const rows: AlbumRow[] = await db
-      .select({
-        id: albums.id,
-        spotifyId: albums.spotifyId,
-        title: albums.title,
-        artist: albums.artist,
-        year: albums.year,
-        covers: albums.covers,
-        url: albumLists.url,
-        wikipediaUrl: albums.wikipediaUrl,
-        durationMs: albums.durationMs,
-        rating: ratings.rating,
-        favourite: ratings.favourite,
-        ratedAt: ratings.ratedAt,
-      })
-      .from(albums)
-      .innerJoin(albumLists, and(eq(albumLists.albumId, albums.id), eq(albumLists.listId, list.id)))
-      .leftJoin(ratings, eq(ratings.albumId, albums.id))
-      .orderBy(albums.id);
+    const [rows, entries] = await db.batch([
+      db
+        .select({
+          id: albums.id,
+          spotifyId: albums.spotifyId,
+          title: albums.title,
+          artist: albums.artist,
+          year: albums.year,
+          covers: albums.covers,
+          wikipediaUrl: albums.wikipediaUrl,
+          durationMs: albums.durationMs,
+          rating: ratings.rating,
+          favourite: ratings.favourite,
+          ratedAt: ratings.ratedAt,
+        })
+        .from(albums)
+        .leftJoin(ratings, eq(ratings.albumId, albums.id))
+        .orderBy(albums.id),
+      db
+        .select({ albumId: albumLists.albumId, list: lists.slug, url: albumLists.url, year: albumLists.year, winner: albumLists.winner })
+        .from(albumLists)
+        .innerJoin(lists, eq(lists.id, albumLists.listId))
+        .orderBy(albumLists.albumId, lists.id),
+    ]);
+    const places = new Map<number, typeof entries>();
+    for (const e of entries) {
+      const on = places.get(e.albumId);
+      if (on) on.push(e);
+      else places.set(e.albumId, [e]);
+    }
+    const body = rows.flatMap((row): AlbumRow[] => {
+      const on = places.get(row.id);
+      if (!on) return []; // on no list any more
+      return [{
+        ...row,
+        url: on.find((e) => e.list === '1001albums')?.url ?? null,
+        lists: on.map(({ list, year, winner }) => (list === 'mercury' ? { list, year: year ?? undefined, winner } : { list })),
+      }];
+    });
 
     // Browsers revalidate every time, so a rating shows on the next load; the edge holds it briefly.
-    const res = c.json(rows, 200, { 'Cache-Control': 'no-cache' });
+    const res = c.json(body, 200, { 'Cache-Control': 'no-cache' });
     const forEdge = res.clone();
     forEdge.headers.set('Cache-Control', `public, s-maxage=${ALBUMS_EDGE_TTL}`);
     c.executionCtx.waitUntil(caches.default.put(key, forEdge));
@@ -103,7 +121,7 @@ const admin = new Hono<AppEnv>()
   // Every write changes what /api/albums returns, so drop the cached copy in this data centre.
   .use(async (c, next) => {
     await next();
-    if (c.res.ok) c.executionCtx.waitUntil(caches.default.delete(albumsCacheKey(c.req.url, DEFAULT_LIST)));
+    if (c.res.ok) c.executionCtx.waitUntil(caches.default.delete(albumsCacheKey(c.req.url)));
   })
   /**
    * Rate an album, change its rating, or set its favourite flag; either can be sent without the other, and

@@ -39,6 +39,26 @@ test('filters, and divides rated from unrated', async ({ page }) => {
   await expect(page.locator('.divider')).toHaveCount(0);
 });
 
+test('narrows to the lists ticked, and names them in the URL', async ({ page }) => {
+  await page.goto('/albums?sort=name');
+  await expect(tiles(page)).toHaveCount(300);
+  const picker = page.locator('#list');
+  await expect(picker).toHaveText('All lists');
+  await picker.click();
+  const menu = page.locator('#list-menu');
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await menu.getByLabel('1001 Albums').uncheck();
+  await expect(tiles(page)).toHaveCount(30);
+  await menu.getByLabel('Mercury Prize nominees').uncheck();
+  await expect(tiles(page)).toHaveCount(3);
+  await expect(picker).toHaveText('Mercury Prize winners');
+  expect(page.url()).toContain('?sort=name&list=mercury-winners');
+  await page.reload();
+  await expect(tiles(page)).toHaveCount(3);
+  await tiles(page).first().click();
+  await expect(card(page).getByRole('list', { name: 'On these lists' }).getByRole('listitem')).toHaveText(['1001 Albums', 'Mercury Prize 2000 (Winner)']);
+});
+
 test('opens to the view in the URL', async ({ page }) => {
   await page.goto('/albums?sort=name&order=desc&show=rated&q=album');
   await expect(tiles(page)).toHaveCount(10);
