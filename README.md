@@ -33,7 +33,7 @@ The new Worker uses the same `albums` database as the old one, so both can run s
 1. In Cloudflare, create a Worker from this repo named `jack-cooper-mcewan`, and check it on its `workers.dev` address.
 2. Add `/albums/login` and `/albums/api/admin/*` on `jack.cooper-mcewan.com` to the Access application. If you make a new application instead, put its AUD tag in `ACCESS_AUD`.
 3. Move the `jack.cooper-mcewan.com` custom domain from the old Worker to this one.
-4. Copy the sync's secrets and variables to this repo (see "Sync from 1001"), disable the sync workflow in `cqkh42/albums`, then set the repository variable `SYNC_ENABLED` to `true` here.
+4. Copy the sync's secrets and variables to this repo (see "Sync from 1001"), run the sync here once by hand, then disable the sync workflow in `cqkh42/albums`.
 5. Redirect `albums.jack.cooper-mcewan.com/*` to `jack.cooper-mcewan.com/albums` with a Cloudflare redirect rule, keeping the query string.
 6. Once it's all settled, archive the two old repos and delete their Workers. Keep the `albums` and `albums-preview` databases.
 

@@ -30,10 +30,9 @@ concurrency:
 
 jobs:
   sync:
-    # Off until the repository variable SYNC_ENABLED is "true": turn it on when cqkh42/albums stops syncing.
     # The sync writes to the production database, so only main's code may run it (a manual run from
     # another branch would otherwise apply that branch's migrations).
-    if: github.ref == 'refs/heads/main' && vars.SYNC_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
