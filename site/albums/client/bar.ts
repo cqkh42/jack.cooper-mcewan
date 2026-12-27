@@ -1,8 +1,8 @@
-// The bar's own workings: the order buttons, the size slider, folding away, and riding on the on-screen
+// The bar's own workings: the order buttons, the Lists picker, the size slider, folding away, and riding on the on-screen
 // keyboard while searching. What the sort, filter and search do is in main.ts.
 import type { Grid } from './grid';
 import { $, el, icon, store } from './util';
-import type { Sort, View } from './view';
+import { allLists, type List, type Sort, type View } from './view';
 
 const header = $('header');
 const order = $('#order');
@@ -42,6 +42,42 @@ export function startOrder(pick: (order: 'asc' | 'desc' | 'shuffle') => void) {
     pick(act);
     order.querySelector<HTMLElement>(`[data-act="${act}"]`)?.focus(); // the one clicked may have been redrawn
   });
+}
+
+/* ---------- Lists ---------- */
+
+/** Tick the lists given, and call `pick` with the ones ticked whenever that changes. */
+export function startLists(ticked: List[], pick: (lists: List[]) => void) {
+  const button = $<HTMLButtonElement>('#list');
+  const value = $('#list-value');
+  const menu = $('#list-menu');
+  const boxes = [...menu.querySelectorAll<HTMLInputElement>('input')];
+  // The button names what's ticked: "All lists", "No lists", or the lists themselves.
+  const draw = () => {
+    const on = boxes.filter(b => b.checked);
+    value.textContent = allLists(on.map(b => b.value as List)) ? 'All lists'
+      : on.map(b => b.parentElement?.textContent?.trim()).join(', ') || 'No lists';
+    button.title = value.textContent;
+  };
+  for (const b of boxes) b.checked = ticked.includes(b.value as List);
+  draw();
+  menu.addEventListener('change', () => {
+    draw();
+    pick(boxes.filter(b => b.checked).map(b => b.value as List));
+  });
+
+  // The menu is in the top layer, so it's placed by hand: under its button, or above it where the bar is at
+  // the bottom of the screen.
+  const place = () => {
+    const r = button.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    menu.style.minWidth = `${r.width}px`;
+    const below = r.bottom + 6 + menu.offsetHeight <= clientHeight;
+    menu.style.top = `${below ? r.bottom + 6 : Math.max(8, r.top - 6 - menu.offsetHeight)}px`;
+    menu.style.left = `${Math.max(8, Math.min(r.left, clientWidth - menu.offsetWidth - 8))}px`;
+  };
+  menu.addEventListener('toggle', e => { if ((e as ToggleEvent).newState === 'open') place(); });
+  for (const type of ['resize', 'scroll']) addEventListener(type, () => { if (menu.matches(':popover-open')) place(); }, { passive: true });
 }
 
 /* ---------- Zoom ---------- */

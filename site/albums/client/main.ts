@@ -12,7 +12,7 @@ import { effect } from '@preact/signals';
 import type { AlbumRow } from '../../../src/albums/api';
 import { loadAccount } from './account';
 import { fetchRows, toAlbums } from './albums';
-import { drawOrder, startBar, startOrder, startZoom, unfold } from './bar';
+import { drawOrder, startBar, startLists, startOrder, startZoom, unfold } from './bar';
 import { cardIsOpen, startCard } from './dialog';
 import { createGrid } from './grid';
 import { changed } from './ratings';
@@ -55,6 +55,12 @@ async function start() {
   filter.value = view.filter;
   search.value = view.search;
   $('.filter').hidden = false;
+  startLists(view.lists, lists => {
+    view.lists = lists;
+    refilter();
+    grid.toTop();
+    syncUrl(true);
+  });
 
   let ordered = albums;
   const shown = () => {

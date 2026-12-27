@@ -18,5 +18,3 @@ export const albumIdParam = z.object({
     .regex(/^[1-9]\d{0,14}$/)
     .transform(Number),
 });
-
-export const listQuery = z.object({ list: z.string().regex(/^[a-z0-9-]{1,64}$/).optional() });

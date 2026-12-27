@@ -1,5 +1,5 @@
-// The album card: the cover, title, links, and the rating (stars you can set when signed in,
-// read-only otherwise). It draws whatever album `current` holds; dialog.ts opens and closes the
+// The album card: the cover, title, links, the rating (stars you can set when signed in,
+// read-only otherwise), and pills for the lists it's on. It draws whatever album `current` holds; dialog.ts opens and closes the
 // <dialog> it lives in, and handles the URL and stepping between albums.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Album } from './albums';
@@ -68,6 +68,11 @@ function useCover(album: Album, coverOf: CoverOf) {
   }, [album, coverOf]);
   return [src, setSrc] as const;
 }
+
+/** One pill per list the album is on. */
+const listPills = (a: Album) => a.lists.map(({ list, year, winner }) =>
+  list === 'mercury' ? `Mercury Prize ${year ?? ''} (${winner ? 'Winner' : 'Nominee'})`.replace('  ', ' ')
+    : list === '1001albums' ? '1001 Albums' : list);
 
 export function Card({ dialog, coverOf }: { dialog: HTMLDialogElement; coverOf: CoverOf }) {
   const album = current.value;
@@ -210,9 +215,9 @@ function Details({ album, dialog, coverOf }: { album: Album; dialog: HTMLDialogE
           {savedNote.value && <p class={`m-0 text-muted transition-opacity duration-300 ${savedNote.value === 'fading' ? 'opacity-0' : ''}`}>Saved</p>}
         </div>
 
-        <div class="flex min-h-5 items-center justify-between gap-3 text-[13px]">
-          <div>
-            {edit && !!rating && (asking ? (
+        {edit && !!rating && (
+          <div class="flex min-h-5 items-center text-[13px]">
+            {asking ? (
               // Clearing a rating asks first, in place.
               <span class="flex items-baseline gap-2.5 whitespace-nowrap text-text">
                 <span>Clear rating?</span>
@@ -223,12 +228,13 @@ function Details({ album, dialog, coverOf }: { album: Album; dialog: HTMLDialogE
             ) : (
               <button type="button" class={linkish} ref={clearRef}
                 onClick={startConfirm}>Clear rating</button>
-            ))}
+            )}
           </div>
-          {album.url && (
-            <a class="ml-auto whitespace-nowrap text-muted no-underline hover:text-text" href={album.url} target="_blank" rel="noopener">Open on 1001 Albums ↗</a>
-          )}
-        </div>
+        )}
+
+        <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="On these lists">
+          {listPills(album).map(p => <li key={p} class="pill">{p}</li>)}
+        </ul>
       </div>
     </div>
   );

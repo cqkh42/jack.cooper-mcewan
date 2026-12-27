@@ -17,6 +17,11 @@ const makeAlbums = () => Array.from({ length: 300 }, (_, i): AlbumRow => ({
   url: `https://1001albumsgenerator.com/albums/x/album-${i + 1}`,
   wikipediaUrl: null,
   durationMs: 1_800_000 + i * 1000,
+  // Albums 1 to 20 are on the Mercury list too, 291 to 300 only on that one; 1, 11 and 291 won.
+  lists: [
+    ...(i < 290 ? [{ list: '1001albums' }] : []),
+    ...(i < 20 || i >= 290 ? [{ list: 'mercury', year: 2000 + (i % 20), winner: i % 10 === 0 }] : []),
+  ],
   // The first ten are rated: 5, 4, 3, 2, 1, 5, 4, …
   rating: i < 10 ? 5 - (i % 5) : null,
   favourite: i === 0,

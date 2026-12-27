@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { AlbumRow } from '../../../src/albums/api';
 import { type Album, toAlbums } from './albums';
-import { albumHash, albumIdIn, arrange, divide, readView, type Sort, select, writeView } from './view';
+import { albumHash, albumIdIn, arrange, divide, LISTS, type List, readView, type Sort, select, writeView } from './view';
 
 const row = (title: string, artist: string, more: Partial<AlbumRow> = {}): AlbumRow => ({
   id: 1, spotifyId: null, title, artist, year: null, covers: [], url: null, wikipediaUrl: null, durationMs: null,
-  rating: null, favourite: null, ratedAt: null, ...more,
+  rating: null, favourite: null, ratedAt: null, lists: [{ list: '1001albums' }], ...more,
 });
 const titles = (albums: Album[]) => albums.map(a => a.title);
 const sorted = (rows: AlbumRow[], sort: Sort, ascending = true) => titles(arrange(toAlbums(rows), { sort, ascending }));
@@ -60,7 +60,7 @@ describe('filter, search and divider', () => {
   ]);
 
   it('filters by rating and favourite', () => {
-    const show = (filter: 'all' | 'rated' | 'unrated' | 'favourite') => titles(select(albums, { filter, search: '' }));
+    const show = (filter: 'all' | 'rated' | 'unrated' | 'favourite') => titles(select(albums, { lists: [...LISTS], filter, search: '' }));
     expect(show('all')).toHaveLength(3);
     expect(show('rated')).toEqual(['Homogenic']);
     expect(show('unrated')).toEqual(['Back in Black', 'Blue']);
@@ -68,11 +68,28 @@ describe('filter, search and divider', () => {
   });
 
   it('finds every word, in the title or artist, whatever the accents and punctuation', () => {
-    const find = (search: string) => titles(select(albums, { filter: 'all', search }));
+    const find = (search: string) => titles(select(albums, { lists: [...LISTS], filter: 'all', search }));
     expect(find('BJORK homo')).toEqual(['Homogenic']);
     expect(find('acdc')).toEqual(['Back in Black']);
     expect(find('blue bjork')).toEqual([]);
     expect(find('  ')).toHaveLength(3);
+  });
+
+  it('shows albums on any of the ticked lists, and everything while all are ticked', () => {
+    const some = toAlbums([
+      row('1001', 'A'),
+      row('both', 'A', { lists: [{ list: '1001albums' }, { list: 'mercury', year: 1992, winner: false }] }),
+      row('nominee', 'A', { lists: [{ list: 'mercury', year: 1993, winner: false }] }),
+      row('winner', 'A', { lists: [{ list: 'mercury', year: 1993, winner: true }] }),
+      row('another list', 'A', { lists: [{ list: 'new' }] }),
+    ]);
+    const on = (...lists: List[]) => titles(select(some, { lists, filter: 'all', search: '' }));
+    expect(on(...LISTS)).toHaveLength(5);
+    expect(on('1001albums')).toEqual(['1001', 'both']);
+    expect(on('mercury')).toEqual(['both', 'nominee', 'winner']);
+    expect(on('mercury-winners')).toEqual(['winner']);
+    expect(on('1001albums', 'mercury-winners')).toEqual(['1001', 'both', 'winner']);
+    expect(on()).toEqual([]);
   });
 
   it('divides rated from unrated only when sorted by rating with some of each', () => {
@@ -86,13 +103,19 @@ describe('filter, search and divider', () => {
 describe('the URL', () => {
   it('round-trips a view and leaves out the defaults', () => {
     const url = '?sort=year&order=desc&show=favourite&q=joni+m';
-    expect(readView(url)).toEqual({ sort: 'year', ascending: false, filter: 'favourite', search: 'joni m' });
+    expect(readView(url)).toEqual({ sort: 'year', ascending: false, lists: [...LISTS], filter: 'favourite', search: 'joni m' });
     expect(writeView(readView(url))).toBe(url);
     expect(writeView(readView(''))).toBe('');
   });
 
+  it('names the lists only when some are unticked', () => {
+    for (const url of ['?list=mercury', '?list=1001albums&list=mercury-winners&show=rated', '?list=']) expect(writeView(readView(url))).toBe(url);
+    expect(readView('?list=').lists).toEqual([]);
+    expect(writeView(readView('?list=1001albums&list=mercury&list=mercury-winners'))).toBe('');
+  });
+
   it('ignores values it does not know', () => {
-    expect(readView('?sort=bogus&show=bogus')).toEqual({ sort: 'random', ascending: true, filter: 'all', search: '' });
+    expect(readView('?sort=bogus&show=bogus')).toEqual({ sort: 'random', ascending: true, lists: [...LISTS], filter: 'all', search: '' });
   });
 });
 

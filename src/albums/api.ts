@@ -5,6 +5,9 @@ import type { Cover } from './schema';
 /** An album's rating as sent. Nulls mean no stars; favourite is null too where an album has no ratings row. */
 export interface RatingRow { rating: number | null; favourite: boolean | null; ratedAt: string | null }
 
+/** One list an album is on: the list's slug, and for the Mercury Prize the shortlist's year and whether it won. */
+export interface ListEntry { list: string; year?: number; winner?: boolean }
+
 /** One of the albums in GET /api/albums. */
 export interface AlbumRow extends RatingRow {
   id: number;
@@ -13,10 +16,11 @@ export interface AlbumRow extends RatingRow {
   artist: string;
   year: number | null;
   covers: Cover[];
-  /** Its page on 1001albumsgenerator.com. */
+  /** Its page on 1001albumsgenerator.com, if it's on that list. */
   url: string | null;
   wikipediaUrl: string | null;
   durationMs: number | null;
+  lists: ListEntry[];
 }
 
 /** GET /api/me. */
