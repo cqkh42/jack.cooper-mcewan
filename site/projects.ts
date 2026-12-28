@@ -1,8 +1,8 @@
 /** The projects on the home page, best first. The first gets the wide card, with the album covers. */
 export const projects = [
-  { href: '/albums', name: 'Albums', about: 'Every cover on the list I’m working through, with my ratings.', art: 'covers' },
-  { href: 'https://cqkh42.github.io/k_means/', name: 'K-means clustering', about: 'Step through the algorithm in your browser, drawn with D3.', art: 'clusters' },
-  { href: 'https://github.com/cqkh42/advent-of-code', name: 'Advent of Code', about: 'My Python answers to December’s daily puzzles.', art: 'tree' },
+  { href: '/albums', name: 'Albums', about: '1,001 albums to hear, and what I’ve made of them so far.', art: 'covers' },
+  { href: 'https://cqkh42.github.io/k_means/', name: 'K-means clustering', about: 'Watch the algorithm sort points into groups, one step at a time.', art: 'clusters' },
+  { href: 'https://github.com/cqkh42/advent-of-code', name: 'Advent of Code', about: 'My Python solutions to the December puzzles.', art: 'tree' },
 ] as const;
 
 /** Favourites from the albums page, on Spotify's CDN like the covers there. */
