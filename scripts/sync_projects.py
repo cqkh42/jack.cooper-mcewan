@@ -4,7 +4,8 @@
 The projects are my own public repos pinned on my GitHub profile, in pin order. Each card comes from its repo:
   - name and blurb: the description, as "Name: blurb" (with no "Name: ", the name is the repo's own),
   - link: the website field, or else the repo,
-  - picture: homepage.svg or homepage.png in the repo's root. With neither, the page shows the repo's name.
+  - picture: homepage.svg or homepage.png in the repo's root. With neither, the last picture stays, and a repo
+    that never had one shows its name instead.
 
 Nothing is written unless everything was read, so a GitHub outage leaves the page as it was. So does having
 nothing pinned.
@@ -25,12 +26,9 @@ from _common import ROOT, NotFound, Stats, clean_text, fetch
 OWNER = "cqkh42"
 ON_THE_PAGE = {"jack.cooper-mcewan", "albums"}  # Albums has its own card, so neither its old nor its new repo gets one
 API_URL = "https://api.github.com/graphql"  # pins aren't in the REST API
-PINS = (
-    """{ user(login: "%s") { pinnedItems(first: 6, types: REPOSITORY) { nodes { ... on Repository {
-  name description homepageUrl url isPrivate owner { login }
-} } } } }"""
-    % OWNER
-)
+PINS = """query($owner: String!) { user(login: $owner) { pinnedItems(first: 6, types: REPOSITORY) {
+  nodes { ... on Repository { name description homepageUrl url isPrivate owner { login } } }
+} } }"""
 PICTURE_URL = f"https://raw.githubusercontent.com/{OWNER}/{{repo}}/HEAD/homepage{{ext}}"
 PICTURES = (".svg", ".png")  # the first one a repo has is used
 USER_AGENT = "homepage-sync/1.0"
@@ -108,7 +106,8 @@ def picture(repo: str, **options: Any) -> tuple[str, bytes] | None:
 
 
 def sync(token: str, data: pathlib.Path = DATA, **options: Any) -> None:
-    repos = get(API_URL, read_pins, json.dumps({"query": PINS}).encode(), token, **options)
+    query = json.dumps({"query": PINS, "variables": {"owner": OWNER}}).encode()
+    repos = get(API_URL, read_pins, query, token, **options)
     if not repos:
         print("No project is pinned; keeping the page as it is.")
         return
@@ -117,7 +116,8 @@ def sync(token: str, data: pathlib.Path = DATA, **options: Any) -> None:
     folder = data / "projects"
     folder.mkdir(exist_ok=True)
     for old in folder.iterdir():
-        old.unlink()
+        if old.stem not in pictures or pictures[old.stem]:
+            old.unlink()
     for name, found in pictures.items():
         if found:
             (folder / f"{name}{found[0]}").write_bytes(found[1])

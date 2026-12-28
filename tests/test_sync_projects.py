@@ -83,9 +83,14 @@ def test_only_my_own_public_repos_count_and_albums_is_never_doubled(data: pathli
     assert files(data) == ["a.svg"]
 
 
-def test_a_repo_with_no_picture_has_none(data: pathlib.Path) -> None:
-    run(data, pins(repo("old")), http_error(404), http_error(404))
-    assert files(data) == []
+def test_a_repo_with_no_picture_keeps_its_last_one(data: pathlib.Path) -> None:
+    run(data, pins(repo("old"), repo("new")), *[http_error(404)] * 4)
+    assert files(data) == ["old.svg"]
+
+
+def test_a_new_picture_replaces_one_of_another_kind(data: pathlib.Path) -> None:
+    run(data, pins(repo("old")), http_error(404), ok(PNG))
+    assert files(data) == ["old.png"]
 
 
 def test_nothing_pinned_changes_nothing(data: pathlib.Path) -> None:
