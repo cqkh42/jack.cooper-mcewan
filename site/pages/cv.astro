@@ -35,7 +35,7 @@ const list = 'mt-2 mb-0 list-disc space-y-1 pl-5 text-muted';
       <div>
         {employment.map(job => (
           <article class="mb-10 last:mb-0 print:mb-5">
-            <h3 class="m-0 text-[17px] font-medium tracking-[-.01em]">{job.company}</h3>
+            <h3 class="m-0 break-after-avoid text-[17px] font-medium tracking-[-.01em]">{job.company}</h3>
             {job.positions.map(pos => (
               <p class="m-0 flex flex-wrap justify-between gap-x-4 break-after-avoid">
                 <span>{pos.title}</span><span class="text-muted">{pos.start_date} – {pos.end_date}</span>
