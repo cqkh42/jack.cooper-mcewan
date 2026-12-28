@@ -4,8 +4,8 @@ import Base from '../layouts/Base.astro';
 import { covers, projects } from '../projects';
 
 const links = [
-  { href: '/cv', name: 'CV' },
-  { href: 'https://github.com/cqkh42', name: 'GitHub' },
+  { href: '/cv', name: 'CV', style: 'bg-text text-bg hover:opacity-85' },
+  { href: 'https://github.com/cqkh42', name: 'GitHub', style: 'border border-line text-text hover:bg-control-hover' },
 ];
 
 // The k-means picture: three loose clusters of points, each with its centre. Seeded, so every build is the same.
@@ -13,9 +13,9 @@ let seed = 7;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const spread = () => random() + random() + random() - 1.5; // roughly normal
 const clusters = [
-  { fill: 'fill-gold', cx: 104, cy: 92 },
-  { fill: 'fill-fav', cx: 206, cy: 70 },
-  { fill: 'fill-spotify', cx: 286, cy: 104 },
+  { shade: 'opacity-100', cx: 104, cy: 92 },
+  { shade: 'opacity-55', cx: 206, cy: 70 },
+  { shade: 'opacity-30', cx: 286, cy: 104 },
 ].map(c => ({ ...c, points: Array.from({ length: 34 }, () => [Math.round(c.cx + spread() * 62), Math.round(c.cy + spread() * 44)]) }));
 // The Advent of Code picture: a tree of stars, a few of them lit.
 const tree = [1, 2, 3, 4, 5, 6].flatMap((n, row) =>
@@ -23,46 +23,46 @@ const tree = [1, 2, 3, 4, 5, 6].flatMap((n, row) =>
 ---
 <Base title="Jack Cooper-McEwan" description="Jack Cooper-McEwan's personal site">
   <main class="mx-auto max-w-[840px] px-5 pt-[clamp(48px,10vh,112px)] pb-20">
-    <h1 class="m-0 text-[clamp(44px,9vw,76px)] leading-none font-bold tracking-[-.04em]">Hello, I’m Jack</h1>
-    <p class="mt-6 mb-0 max-w-[31em] text-[clamp(19px,2.6vw,23px)] leading-[1.45] text-pretty">
+    <h1 class="m-0 text-[clamp(44px,9vw,76px)] leading-none font-medium tracking-[-.05em]">Hello, I’m Jack</h1>
+    <p class="mt-6 mb-0 max-w-[31em] text-[clamp(19px,2.6vw,23px)] leading-[1.45] tracking-[-.015em] text-pretty">
       I lead a team of data engineers at Guy Carpenter in London. Before that I was a data scientist at Meta and JP Morgan.{' '}
       <span class="text-muted">Away from work, I’m listening my way through 1,001 albums.</span>
     </p>
     <ul class="mt-7 mb-0 flex list-none flex-wrap gap-2.5 p-0">
-      {links.map(({ href, name }) => (
-        <li><a class="flex min-h-11 items-center rounded-xl border border-line bg-control px-5 text-[16px] font-medium text-text no-underline transition-colors hover:bg-control-hover" href={href}>{name}</a></li>
+      {links.map(({ href, name, style }) => (
+        <li><a class:list={['flex min-h-11 items-center rounded-full px-6 text-[16px] font-medium no-underline transition', style]} href={href}>{name}</a></li>
       ))}
     </ul>
 
-    <h2 class="mt-[clamp(56px,10vh,96px)] mb-4 text-[22px] font-semibold tracking-tight">Check out some projects</h2>
-    <ul class="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
+    <h2 class="mt-[clamp(56px,10vh,96px)] mb-5 text-[22px] font-medium tracking-[-.02em]">Check out some projects</h2>
+    <ul class="m-0 grid list-none gap-x-5 gap-y-9 p-0 sm:grid-cols-2">
       {projects.map(({ href, name, about, art }) => (
-        <li class="first:sm:col-span-2"><a class="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card text-text no-underline" href={href}>
+        <li class="first:sm:col-span-2"><a class="group block text-text no-underline" href={href}>
           {art === 'covers' && (
-            <span class="grid grid-cols-4 bg-tile sm:grid-cols-8">
+            <span class="grid grid-cols-4 overflow-hidden rounded-xl bg-tile sm:grid-cols-8">
               {covers.map(src => <img class="block aspect-square w-full" src={src} alt="" width="300" height="300">)}
             </span>
           )}
           {art === 'clusters' && (
-            <svg class="block w-full bg-tile" viewBox="0 0 384 160" aria-hidden="true">
-              {clusters.map(({ fill, cx, cy, points }) => (
-                <g class={fill}>
-                  {points.map(([x, y]) => <circle cx={x} cy={y} r="3" opacity=".55" />)}
+            <svg class="block w-full rounded-xl bg-tile" viewBox="0 0 384 160" aria-hidden="true">
+              {clusters.map(({ shade, cx, cy, points }) => (
+                <g class:list={['fill-text', shade]}>
+                  {points.map(([x, y]) => <circle cx={x} cy={y} r="3" opacity=".7" />)}
                   <circle cx={cx} cy={cy} r="7" />
                 </g>
               ))}
             </svg>
           )}
           {art === 'tree' && (
-            <svg class="block w-full bg-tile" viewBox="0 0 384 160" aria-hidden="true">
+            <svg class="block w-full rounded-xl bg-tile" viewBox="0 0 384 160" aria-hidden="true">
               {tree.map(({ x, y, lit }) => (
-                <path class={lit ? 'fill-gold' : 'fill-off'} transform={`translate(${x} ${y})`} d="M0-8 2-2.7 7.6-2.5 3.2 1 4.7 6.5 0 3.4-4.7 6.5-3.2 1-7.6-2.5-2-2.7Z" />
+                <path class={lit ? 'fill-text' : 'fill-text opacity-20'} transform={`translate(${x} ${y})`} d="M0-8 2-2.7 7.6-2.5 3.2 1 4.7 6.5 0 3.4-4.7 6.5-3.2 1-7.6-2.5-2-2.7Z" />
               ))}
             </svg>
           )}
-          <span class="block p-5">
-            <span class="block text-[18px] font-semibold underline-offset-4 group-hover:underline">{name}</span>
-            <span class="mt-1 block text-[16px] leading-normal text-muted">{about}</span>
+          <span class="mt-3.5 block">
+            <span class="block text-[17px] font-medium tracking-[-.01em] underline-offset-4 group-hover:underline">{name}</span>
+            <span class="mt-0.5 block text-[16px] leading-normal text-muted">{about}</span>
           </span>
         </a></li>
       ))}
