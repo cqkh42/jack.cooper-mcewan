@@ -1,16 +1,69 @@
 ---
+// Who I am, where to find me, and the projects in site/projects.ts.
 import Base from '../layouts/Base.astro';
-import { sections } from '../nav';
+import { covers, projects } from '../projects';
+
+const links = [
+  { href: '/cv', name: 'CV' },
+  { href: 'https://github.com/cqkh42', name: 'GitHub' },
+];
+
+// The k-means picture: three loose clusters of points, each with its centre. Seeded, so every build is the same.
+let seed = 7;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const spread = () => random() + random() + random() - 1.5; // roughly normal
+const clusters = [
+  { fill: 'fill-gold', cx: 104, cy: 92 },
+  { fill: 'fill-fav', cx: 206, cy: 70 },
+  { fill: 'fill-spotify', cx: 286, cy: 104 },
+].map(c => ({ ...c, points: Array.from({ length: 34 }, () => [Math.round(c.cx + spread() * 62), Math.round(c.cy + spread() * 44)]) }));
+// The Advent of Code picture: a tree of stars, a few of them lit.
+const tree = [1, 2, 3, 4, 5, 6].flatMap((n, row) =>
+  Array.from({ length: n }, (_, i) => ({ x: 192 + (i - (n - 1) / 2) * 26, y: 24 + row * 22, lit: (row * 5 + i * 3) % 4 === 0 })));
 ---
 <Base title="Jack Cooper-McEwan" description="Jack Cooper-McEwan's personal site">
-  <main class="mx-auto max-w-[720px] px-5 py-[clamp(48px,12vh,120px)]">
-    <h1 class="m-0 text-[clamp(30px,6vw,44px)] leading-tight font-bold tracking-tight">Hello, I'm Jack!</h1>
-    <p class="mt-3 mb-10 text-[17px] text-muted">Welcome to my little corner of the internet.</p>
-    <ul class="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
-      {sections.map(({ href, name, about }) => (
-        <li><a class="block h-full rounded-2xl border border-line bg-card p-5 text-text no-underline transition-colors hover:bg-control-hover" href={href}>
-          <span class="block text-[16px] font-semibold">{name}</span>
-          <span class="mt-1 block text-muted">{about}</span>
+  <main class="mx-auto max-w-[840px] px-5 pt-[clamp(48px,10vh,112px)] pb-20">
+    <h1 class="m-0 text-[clamp(44px,9vw,76px)] leading-none font-bold tracking-[-.04em]">Hello, I’m Jack</h1>
+    <p class="mt-6 mb-0 max-w-[31em] text-[clamp(19px,2.6vw,23px)] leading-[1.45] text-pretty">
+      I lead a team of data engineers at Guy Carpenter in London. Before that I was a data scientist at Meta and JP Morgan.{' '}
+      <span class="text-muted">Away from work, I’m listening my way through 1,001 albums.</span>
+    </p>
+    <ul class="mt-7 mb-0 flex list-none flex-wrap gap-2.5 p-0">
+      {links.map(({ href, name }) => (
+        <li><a class="flex min-h-11 items-center rounded-xl border border-line bg-control px-5 text-[16px] font-medium text-text no-underline transition-colors hover:bg-control-hover" href={href}>{name}</a></li>
+      ))}
+    </ul>
+
+    <h2 class="mt-[clamp(56px,10vh,96px)] mb-4 text-[22px] font-semibold tracking-tight">Check out some projects</h2>
+    <ul class="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
+      {projects.map(({ href, name, about, art }) => (
+        <li class="first:sm:col-span-2"><a class="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card text-text no-underline" href={href}>
+          {art === 'covers' && (
+            <span class="grid grid-cols-4 bg-tile sm:grid-cols-8">
+              {covers.map(src => <img class="block aspect-square w-full" src={src} alt="" width="300" height="300">)}
+            </span>
+          )}
+          {art === 'clusters' && (
+            <svg class="block w-full bg-tile" viewBox="0 0 384 160" aria-hidden="true">
+              {clusters.map(({ fill, cx, cy, points }) => (
+                <g class={fill}>
+                  {points.map(([x, y]) => <circle cx={x} cy={y} r="3" opacity=".55" />)}
+                  <circle cx={cx} cy={cy} r="7" />
+                </g>
+              ))}
+            </svg>
+          )}
+          {art === 'tree' && (
+            <svg class="block w-full bg-tile" viewBox="0 0 384 160" aria-hidden="true">
+              {tree.map(({ x, y, lit }) => (
+                <path class={lit ? 'fill-gold' : 'fill-off'} transform={`translate(${x} ${y})`} d="M0-8 2-2.7 7.6-2.5 3.2 1 4.7 6.5 0 3.4-4.7 6.5-3.2 1-7.6-2.5-2-2.7Z" />
+              ))}
+            </svg>
+          )}
+          <span class="block p-5">
+            <span class="block text-[18px] font-semibold underline-offset-4 group-hover:underline">{name}</span>
+            <span class="mt-1 block text-[16px] leading-normal text-muted">{about}</span>
+          </span>
         </a></li>
       ))}
     </ul>
