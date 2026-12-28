@@ -8,8 +8,10 @@ import favicon from '../albums/assets/favicon.png';
 import Bar from '../albums/Bar.astro';
 import { name } from '../albums/name';
 import '../albums/albums.css';
+// tint: --color-bar over --color-bg, as the header is drawn.
 ---
-<Base title={name} description="Every album on the 1001 Albums Generator list, with my ratings">
+<Base title={name} description="Every album on the 1001 Albums Generator list, with my ratings"
+  tint={{ dark: '#232325', light: '#fefefe' }}>
   <Fragment slot="head">
     <link rel="preconnect" href="https://i.scdn.co">
     <link rel="icon" href={favicon.src}>
