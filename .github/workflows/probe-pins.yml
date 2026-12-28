@@ -1,0 +1,15 @@
+name: Probe pins
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api graphql -f query='{user(login:"cqkh42"){pinnedItems(first:6,types:REPOSITORY){nodes{... on Repository{name isPrivate description homepageUrl url owner{login}}}}}}' || true
+          echo; echo STARRED
+          gh api 'users/cqkh42/starred?per_page=100' --jq '.[]|select(.owner.login=="cqkh42")|.name' || true
