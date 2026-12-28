@@ -8,8 +8,8 @@ export const GET = () => new Response(JSON.stringify({
   start_url: '/albums',
   scope: '/albums',
   display: 'standalone',
-  background_color: '#0e0e0f',
-  theme_color: '#262628',
+  background_color: '#0a0a0a',
+  theme_color: '#0a0a0a',
   icons: [
     { src: '/albums/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/albums/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

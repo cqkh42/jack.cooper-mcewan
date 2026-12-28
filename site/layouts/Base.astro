@@ -1,5 +1,6 @@
 ---
 import SiteNav from '../components/SiteNav.astro';
+import font from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles/theme.css';
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
@@ -10,8 +11,9 @@ const { title, description } = Astro.props;
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content={description}>
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0e0f">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <link rel="preload" href={font} as="font" type="font/woff2" crossorigin>
   <title>{title}</title>
   <slot name="head" />
 </head>

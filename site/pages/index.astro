@@ -1,16 +1,73 @@
 ---
+// Who I am, where to find me, and the projects in site/projects.ts.
 import Base from '../layouts/Base.astro';
-import { sections } from '../nav';
+import { covers, projects } from '../projects';
+
+// Links shown as an icon, named for screen readers. GitHub's and LinkedIn's are from Simple Icons.
+const links = [
+  { href: 'https://github.com/cqkh42', name: 'GitHub', icon: 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12' },
+  { href: 'https://www.linkedin.com/in/jackcooper93', name: 'LinkedIn', icon: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z' },
+  { href: 'mailto:jackcooper93@gmail.com', name: 'Email', icon: 'M2 4h20a2 2 0 0 1 2 2v.6l-12 7.2L0 6.6V6a2 2 0 0 1 2-2ZM0 9.2V18a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V9.2l-12 7.2Z' },
+];
+
+// The k-means picture: three loose clusters of points, each with its centre. Seeded, so every build is the same.
+let seed = 7;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const spread = () => random() + random() + random() - 1.5; // roughly normal
+const clusters = [
+  { shade: 'opacity-100', cx: 104, cy: 92 },
+  { shade: 'opacity-55', cx: 206, cy: 70 },
+  { shade: 'opacity-30', cx: 286, cy: 104 },
+].map(c => ({ ...c, points: Array.from({ length: 34 }, () => [Math.round(c.cx + spread() * 62), Math.round(c.cy + spread() * 44)]) }));
+// The Advent of Code picture: a tree of stars, a few of them lit.
+const tree = [1, 2, 3, 4, 5, 6].flatMap((n, row) =>
+  Array.from({ length: n }, (_, i) => ({ x: 192 + (i - (n - 1) / 2) * 26, y: 24 + row * 22, lit: (row * 5 + i * 3) % 4 === 0 })));
 ---
-<Base title="Jack Cooper-McEwan" description="Jack Cooper-McEwan's personal site">
-  <main class="mx-auto max-w-[720px] px-5 py-[clamp(48px,12vh,120px)]">
-    <h1 class="m-0 text-[clamp(30px,6vw,44px)] leading-tight font-bold tracking-tight">Hello, I'm Jack!</h1>
-    <p class="mt-3 mb-10 text-[17px] text-muted">Welcome to my little corner of the internet.</p>
-    <ul class="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
-      {sections.map(({ href, name, about }) => (
-        <li><a class="block h-full rounded-2xl border border-line bg-card p-5 text-text no-underline transition-colors hover:bg-control-hover" href={href}>
-          <span class="block text-[16px] font-semibold">{name}</span>
-          <span class="mt-1 block text-muted">{about}</span>
+<Base title="Jack Cooper-McEwan" description="Jack Cooper-McEwan is a full stack data and software engineer who likes building things and solving problems.">
+  <main class="mx-auto max-w-[840px] px-5 pt-[clamp(48px,10vh,112px)] pb-20">
+    <h1 class="sr">Jack Cooper-McEwan</h1>
+    <p class="m-0 max-w-[29em] text-[clamp(21px,2.8vw,25px)] leading-[1.45] tracking-[-.02em] text-pretty">
+      I’m Jack, a full stack data and software engineer who likes building things and solving problems.
+    </p>
+    <ul class="mt-7 mb-0 flex list-none flex-wrap gap-2.5 p-0">
+      <li><a class="flex min-h-11 items-center rounded-full border border-line px-5 text-[16px] font-medium text-text no-underline transition hover:bg-control-hover" href="/cv">CV</a></li>
+      {links.map(({ href, name, icon }) => (
+        <li><a class="grid size-11 place-items-center rounded-full border border-line text-text transition hover:bg-control-hover" href={href} aria-label={name} title={name}>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={icon} /></svg>
+        </a></li>
+      ))}
+    </ul>
+
+    <h2 class="mt-[clamp(56px,10vh,96px)] mb-5 text-[22px] font-medium tracking-[-.02em]">Projects</h2>
+    <ul class="m-0 grid list-none gap-x-5 gap-y-9 p-0 sm:grid-cols-2">
+      {projects.map(({ href, name, about, art }) => (
+        <li class="first:sm:col-span-2"><a class="group block text-text no-underline" href={href}>
+          {art === 'covers' && (
+            <span class="grid grid-cols-4 overflow-hidden rounded-xl bg-tile sm:grid-cols-8">
+              {covers.map(src => <img class="block aspect-square w-full" src={src} alt="" width="300" height="300">)}
+            </span>
+          )}
+          {art === 'clusters' && (
+            <svg class="block w-full rounded-xl bg-tile" viewBox="0 0 384 160" aria-hidden="true">
+              {clusters.map(({ shade, cx, cy, points }) => (
+                <g class:list={['fill-text', shade]}>
+                  {points.map(([x, y]) => <circle cx={x} cy={y} r="3" opacity=".7" />)}
+                  <circle cx={cx} cy={cy} r="7" />
+                </g>
+              ))}
+            </svg>
+          )}
+          {art === 'tree' && (
+            <svg class="block w-full rounded-xl bg-tile" viewBox="0 0 384 160" aria-hidden="true">
+              {tree.map(({ x, y, lit }) => (
+                <path class={lit ? 'fill-text' : 'fill-text opacity-20'} transform={`translate(${x} ${y})`} d="M0-8 2-2.7 7.6-2.5 3.2 1 4.7 6.5 0 3.4-4.7 6.5-3.2 1-7.6-2.5-2-2.7Z" />
+              ))}
+            </svg>
+          )}
+          <span class="mt-3.5 block">
+            <span class="block text-[17px] font-medium tracking-[-.01em] underline-offset-4 group-hover:underline">{name}</span>
+            <span class="mt-0.5 block text-[16px] leading-normal text-muted">{about}</span>
+          </span>
         </a></li>
       ))}
     </ul>

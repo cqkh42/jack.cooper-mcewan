@@ -4,12 +4,12 @@
 import { sections } from '../nav';
 const here = Astro.url.pathname.replace(/\.html$/, '');
 ---
-<nav class="site-nav flex items-center justify-between gap-4 border-b border-line pt-[calc(var(--safe-t)+10px)] pr-[max(20px,var(--safe-r))] pb-2.5 pl-[max(20px,var(--safe-l))] max-[600px]:pr-[max(12px,var(--safe-r))] max-[600px]:pl-[max(12px,var(--safe-l))] print:hidden" aria-label="Site">
-  <a class="truncate font-semibold text-text no-underline" href="/">Jack Cooper-McEwan</a>
+<nav class="site-nav flex items-center justify-between gap-4 pt-[calc(var(--safe-t)+10px)] pr-[max(20px,var(--safe-r))] pb-2.5 pl-[max(20px,var(--safe-l))] max-[600px]:pr-[max(12px,var(--safe-r))] max-[600px]:pl-[max(12px,var(--safe-l))] print:hidden" aria-label="Site">
+  <a class="truncate text-[15px] font-medium tracking-[-.01em] text-text no-underline" href="/">Jack Cooper-McEwan</a>
   <ul class="m-0 flex flex-none list-none gap-1 p-0">
     {sections.map(({ href, name }) => (
       <li><a
-        class="block rounded-lg px-3 py-1.5 font-medium text-muted no-underline transition-colors hover:text-text aria-[current=page]:bg-control-hover aria-[current=page]:text-text"
+        class="block px-3 py-1.5 text-[15px] text-muted no-underline transition-colors hover:text-text aria-[current=page]:text-text"
         href={href} aria-current={here === href ? 'page' : undefined}>{name}</a></li>
     ))}
   </ul>

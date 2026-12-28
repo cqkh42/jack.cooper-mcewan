@@ -10,6 +10,9 @@
   }
 }
 
+/* The site's links and the bar below them read as one header: the same background, and no line between. */
+.site-nav { background: var(--color-bar); border-bottom: 0; }
+
 /* Opened from the home screen the albums are an app of their own, without the site's links. */
 @media (display-mode: standalone) { .site-nav { display: none; } }
 
@@ -49,7 +52,7 @@
   .segmented button.shuffle { color: var(--color-text); }
   .segmented button.shuffle:active svg { transform: rotate(-180deg); }
   .segmented svg { transition: transform .35s var(--ease-out); }
-  @media (max-width: 600px) { .segmented button span { display: none; } }
+  @media (max-width: 1000px) { .segmented button span { display: none; } }
 
   /* The size slider. */
   .slider svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
@@ -228,7 +231,6 @@ header.folded .fold svg { transform: rotate(180deg); }
   header .fold {
     top: auto; bottom: 100%; width: 72px; height: 28px; padding: 2px 0 0;
     border-width: 1px 1px 0; border-radius: 14px 14px 0 0;
-    background: var(--color-tab); /* solid: the bar's own blur stops the tab blurring the covers behind it */
   }
   header .fold::before { inset: -14px -14px -4px; }
   header .fold svg { transform: rotate(180deg); }
