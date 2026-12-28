@@ -10,7 +10,7 @@ My site, [jack.cooper-mcewan.com](https://jack.cooper-mcewan.com): the home page
 
 ## Layout
 
-- `site/layouts/Base.astro`, `site/components/SiteNav.astro`: the page shell and header every page shares.
+- `site/layouts/Base.astro`, `site/components/SiteNav.astro`: the page shell every page shares, and the header on all but the home page.
 - `site/styles/theme.css`: the shared colours (dark and light), fonts and control styles.
 - `site/nav.ts`: the site's sections, shown in the header.
 - `site/projects.ts`: the projects on the home page.
