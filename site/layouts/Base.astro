@@ -2,8 +2,13 @@
 import SiteNav from '../components/SiteNav.astro';
 import font from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles/theme.css';
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+interface Props {
+  title: string;
+  description: string;
+  /** The site's header. The home page goes without: it already links to everything. */
+  nav?: boolean;
+}
+const { title, description, nav = true } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -18,7 +23,7 @@ const { title, description } = Astro.props;
   <slot name="head" />
 </head>
 <body>
-  <SiteNav />
+  {nav && <SiteNav />}
   <slot />
 </body>
 </html>

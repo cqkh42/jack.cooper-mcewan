@@ -1,12 +1,15 @@
 import { expect, test } from './api';
 
-test('every page has the same header, marking where you are', async ({ page }) => {
-  for (const path of ['/', '/cv', '/albums']) {
+test('every page but the home page has the same header, marking where you are', async ({ page }) => {
+  for (const path of ['/cv', '/albums']) {
     await page.goto(path);
     const nav = page.getByRole('navigation', { name: 'Site' });
     await expect(nav.getByRole('link')).toHaveText(['Jack Cooper-McEwan', 'CV', 'Albums']);
-    await expect(nav.locator('[aria-current]')).toHaveCount(path === '/' ? 0 : 1);
+    await expect(nav.locator('[aria-current]')).toHaveCount(1);
   }
+  await page.goto('/');
+  await expect(page).toHaveTitle('Jack Cooper-McEwan');
+  await expect(page.getByRole('navigation')).toHaveCount(0);
 });
 
 test('the home page leads to the CV and each project', async ({ page }) => {
