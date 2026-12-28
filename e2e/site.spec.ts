@@ -1,4 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from './api';
+
+// Synced from GitHub, so the names can change without a pull request.
+const projects: { name: string; href: string }[] = JSON.parse(readFileSync('site/data/projects.json', 'utf8'));
 
 test('every page but the home page has the same header, marking where you are', async ({ page }) => {
   for (const path of ['/cv', '/albums']) {
@@ -18,7 +22,7 @@ test('the home page leads to the CV and each project', async ({ page }) => {
   await expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/cqkh42');
   await expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/jackcooper93');
   await expect(main.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:/);
-  for (const name of [/^Albums/, /^K-means/, /^Advent of Code/]) await expect(main.getByRole('link', { name })).toBeVisible();
+  for (const { name, href } of projects) await expect(main.getByRole('link', { name })).toHaveAttribute('href', href);
   await main.getByRole('link', { name: 'CV' }).click();
   await expect(page).toHaveURL('/cv');
   await page.goBack();
