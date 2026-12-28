@@ -34,10 +34,12 @@ const links = [
         <span class="mt-3.5 block text-[17px] font-medium tracking-[-.01em] underline-offset-4 group-hover:underline">Albums</span>
         <span class="mt-0.5 block text-[16px] leading-normal text-muted">1,001 albums to hear, and what I’ve made of them so far.</span>
       </a></li>
-      {projects.map(({ href, name, about, svg, png }) => (
+      {projects.map(({ repo, href, name, about, svg, png }) => (
         <li><a class="group block text-text no-underline" href={href}>
           <span class="block aspect-[12/5] overflow-hidden rounded-xl bg-tile [&>*]:block [&>*]:size-full" aria-hidden="true">
-            {svg ? <Fragment set:html={svg} /> : png && <img class="object-cover" src={png} alt="">}
+            {svg ? <Fragment set:html={svg} />
+              : png ? <img class="object-cover" src={png} alt="">
+              : <span class="grid! place-items-center px-5 text-[22px] font-medium tracking-[-.02em] text-muted">{repo}</span>}
           </span>
           <span class="mt-3.5 block text-[17px] font-medium tracking-[-.01em] underline-offset-4 group-hover:underline">{name}</span>
           <span class="mt-0.5 block text-[16px] leading-normal text-muted">{about}</span>

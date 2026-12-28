@@ -1,8 +1,8 @@
 import synced from './data/projects.json';
 
 /**
- * The projects on the home page after Albums, which lives in this repo. They come from their own GitHub repos:
- * change them there, not in site/data/ (scripts/sync_projects.py copies them in daily).
+ * The projects on the home page after Albums, which lives in this repo. They are the repos
+ * pinned on my GitHub profile: change them there, not in site/data/ (scripts/sync_projects.py copies them in daily).
  */
 const svgs = import.meta.glob<string>('./data/projects/*.svg', { query: '?raw', import: 'default', eager: true });
 const pngs = import.meta.glob<string>('./data/projects/*.png', { query: '?url', import: 'default', eager: true });

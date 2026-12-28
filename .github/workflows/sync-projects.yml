@@ -1,7 +1,7 @@
 name: Sync home page projects
 
-# Daily, or by hand: copy the home page's projects from their GitHub repos into site/data/ (see
-# scripts/sync_projects.py), and commit any change to main, which deploys it.
+# Daily, or by hand: copy the home page's projects, the repos pinned on my GitHub profile, into site/data/
+# (see scripts/sync_projects.py), and commit any change to main, which deploys it.
 
 on:
   schedule:

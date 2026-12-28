@@ -19,12 +19,16 @@ def repo(name: str, **overrides: Any) -> dict[str, Any]:
     r = {
         "name": name,
         "description": f"{name.title()}: about {name}.",
-        "homepage": "",
-        "html_url": f"https://github.com/cqkh42/{name}",
-        "topics": ["homepage"],
-        "created_at": "2020-01-01T00:00:00Z",
+        "homepageUrl": None,
+        "url": f"https://github.com/cqkh42/{name}",
+        "isPrivate": False,
+        "owner": {"login": "cqkh42"},
     }
     return r | overrides
+
+
+def pins(*repos: dict[str, Any]) -> Any:
+    return ok({"data": {"user": {"pinnedItems": {"nodes": list(repos)}}}})
 
 
 @pytest.fixture
@@ -38,7 +42,7 @@ def data(tmp_path: pathlib.Path) -> pathlib.Path:
 
 def run(data: pathlib.Path, *script: Any) -> Opener:
     opener = Opener(script)
-    sync(data, opener=opener, **Clock().options())
+    sync("secret", data, opener=opener, **Clock().options())
     assert not opener.script
     return opener
 
@@ -61,30 +65,31 @@ def test_the_description_gives_the_name_and_blurb(fields: dict, name: str, about
 
 
 def test_the_link_is_the_website_or_else_the_repo() -> None:
-    assert card(repo("a", homepage="https://a.test/"))["href"] == "https://a.test/"
+    assert card(repo("a", homepageUrl="https://a.test/"))["href"] == "https://a.test/"
     for homepage in (None, "", "javascript:alert(1)"):
-        assert card(repo("a", homepage=homepage))["href"] == "https://github.com/cqkh42/a"
+        assert card(repo("a", homepageUrl=homepage))["href"] == "https://github.com/cqkh42/a"
 
 
-def test_only_tagged_repos_are_copied_oldest_first(data: pathlib.Path) -> None:
-    new, old = repo("new", created_at="2024-01-01T00:00:00Z"), repo("first")
-    run(data, ok([new, repo("other", topics=[]), old]), ok(SVG), http_error(404), ok(PNG))
-    assert [p["repo"] for p in json.loads((data / "projects.json").read_text())] == ["first", "new"]
-    assert files(data) == ["first.svg", "new.png"]  # and "old", no longer tagged, is gone
+def test_pins_are_copied_in_order(data: pathlib.Path) -> None:
+    run(data, pins(repo("b"), repo("a")), ok(SVG), http_error(404), ok(PNG))
+    assert [p["repo"] for p in json.loads((data / "projects.json").read_text())] == ["b", "a"]
+    assert files(data) == ["a.png", "b.svg"]  # and "old", no longer pinned, is gone
 
 
-def test_a_repo_with_no_picture_keeps_its_last_one(data: pathlib.Path) -> None:
-    run(data, ok([repo("old")]), http_error(404), http_error(404))
-    assert files(data) == ["old.svg"]
+def test_only_my_own_public_repos_count_and_albums_is_never_doubled(data: pathlib.Path) -> None:
+    theirs = repo("theirs", owner={"login": "someone"})
+    skipped = [theirs, repo("secret", isPrivate=True), repo("jack.cooper-mcewan"), repo("albums")]
+    run(data, pins(*skipped, repo("a")), ok(SVG))
+    assert files(data) == ["a.svg"]
 
 
-def test_a_new_picture_replaces_one_of_another_kind(data: pathlib.Path) -> None:
-    run(data, ok([repo("old")]), http_error(404), ok(PNG))
-    assert files(data) == ["old.png"]
+def test_a_repo_with_no_picture_has_none(data: pathlib.Path) -> None:
+    run(data, pins(repo("old")), http_error(404), http_error(404))
+    assert files(data) == []
 
 
-def test_nothing_tagged_changes_nothing(data: pathlib.Path) -> None:
-    run(data, ok([repo("a", topics=[])]))
+def test_nothing_pinned_changes_nothing(data: pathlib.Path) -> None:
+    run(data, pins())
     assert (data / "projects.json").read_text() == '["before"]'
     assert files(data) == ["old.svg"]
 
@@ -92,12 +97,17 @@ def test_nothing_tagged_changes_nothing(data: pathlib.Path) -> None:
 @pytest.mark.parametrize("bad", [http_error(500), ok("<html>"), ok("<html/>")])
 def test_a_failed_read_or_broken_picture_changes_nothing(data: pathlib.Path, bad: Any) -> None:
     with pytest.raises(RuntimeError):
-        run(data, ok([repo("old")]), bad, bad, bad)
+        run(data, pins(repo("old")), bad, bad, bad)
     assert (data / "projects.json").read_text() == '["before"]'
     assert files(data) == ["old.svg"]
 
 
+def test_a_graphql_error_is_a_failed_read(data: pathlib.Path) -> None:
+    with pytest.raises(RuntimeError):
+        run(data, *[ok({"errors": [{"message": "no"}], "data": None})] * 3)
+    assert files(data) == ["old.svg"]
+
+
 def test_only_the_api_gets_the_token(data: pathlib.Path) -> None:
-    opener = Opener([ok([repo("old")]), ok(SVG)])
-    sync(data, "secret", opener=opener, **Clock().options())
+    opener = run(data, pins(repo("old")), ok(SVG))
     assert [r.get_header("Authorization") for r in opener.requests] == ["Bearer secret", None]

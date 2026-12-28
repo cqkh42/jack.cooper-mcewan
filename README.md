@@ -29,16 +29,16 @@ My site, [jack.cooper-mcewan.com](https://jack.cooper-mcewan.com): the home page
 
 ## Home page projects
 
-Albums is part of this repo, so its card is written in `site/pages/index.astro`. The rest come from their own public GitHub repos:
+Albums is part of this repo, so its card is written in `site/pages/index.astro`. The rest are my own public repos pinned on [my GitHub profile](https://github.com/cqkh42), in pin order (GitHub allows six). Pinning `albums` or this repo adds nothing, as Albums is already there:
 
 | On the card | In the repo |
 | --- | --- |
-| Whether it shows | The topic `homepage` |
+| Whether it shows, and where | Its pin |
 | Name and blurb | The description, as `Name: blurb` |
 | Link | The website field, or the repo if that's empty |
-| Picture | `homepage.svg` or `homepage.png` in the root, 12:5. An SVG that draws in `currentColor` follows the site's dark and light themes; it can't use `<style>` or `style="..."` (the CSP) |
+| Picture | `homepage.svg` or `homepage.png` in the root, 12:5. An SVG that draws in `currentColor` follows the site's dark and light themes; it can't use `<style>` or `style="..."` (the CSP). With neither file, the tile shows the repo's name |
 
-`.github/workflows/sync-projects.yml` copies them into `site/data/` every day and commits any change to main, which deploys it. To see a change sooner, run it by hand from the Actions tab. The build reads only those copies, so it never depends on GitHub: if a read fails, nothing changes. Don't edit the copies, as the next sync overwrites them.
+`.github/workflows/sync-projects.yml` copies them into `site/data/` every day and commits any change to main, which deploys it. To see a change sooner, run it by hand from the Actions tab. The build reads only those copies, so it never depends on GitHub: if a read fails, or nothing is pinned, nothing changes. Don't edit the copies, as the next sync overwrites them.
 
 ## Moving over from cqkh42/cv and cqkh42/albums
 

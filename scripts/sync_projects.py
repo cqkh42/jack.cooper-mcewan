@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Copy the home page's projects from GitHub into site/data/, for the next build to use.
 
-A public repo of mine with the topic "homepage" is a project. Its card comes from the repo:
+The projects are my own public repos pinned on my GitHub profile, in pin order. Each card comes from its repo:
   - name and blurb: the description, as "Name: blurb" (with no "Name: ", the name is the repo's own),
   - link: the website field, or else the repo,
-  - picture: homepage.svg or homepage.png in the repo's root. With neither, the last picture stays.
+  - picture: homepage.svg or homepage.png in the repo's root. With neither, the page shows the repo's name.
 
-Nothing is written unless everything was read, so a GitHub outage leaves the page as it was.
+Nothing is written unless everything was read, so a GitHub outage leaves the page as it was. So does having
+nothing pinned.
 """
 
 from __future__ import annotations
@@ -22,8 +23,14 @@ from typing import Any
 from _common import ROOT, NotFound, Stats, clean_text, fetch
 
 OWNER = "cqkh42"
-TOPIC = "homepage"
-REPOS_URL = f"https://api.github.com/users/{OWNER}/repos?per_page=100"
+ON_THE_PAGE = {"jack.cooper-mcewan", "albums"}  # Albums has its own card, so neither its old nor its new repo gets one
+API_URL = "https://api.github.com/graphql"  # pins aren't in the REST API
+PINS = (
+    """{ user(login: "%s") { pinnedItems(first: 6, types: REPOSITORY) { nodes { ... on Repository {
+  name description homepageUrl url isPrivate owner { login }
+} } } } }"""
+    % OWNER
+)
 PICTURE_URL = f"https://raw.githubusercontent.com/{OWNER}/{{repo}}/HEAD/homepage{{ext}}"
 PICTURES = (".svg", ".png")  # the first one a repo has is used
 USER_AGENT = "homepage-sync/1.0"
@@ -36,8 +43,8 @@ def card(repo: dict[str, Any]) -> dict[str, str]:
     name, colon, about = description.partition(": ")
     if not colon:
         name, about = repo["name"].replace("-", " ").replace("_", " ").capitalize(), description
-    website = (repo["homepage"] or "").strip()
-    href = website if website.startswith(("https://", "http://")) else repo["html_url"]
+    website = (repo["homepageUrl"] or "").strip()
+    href = website if website.startswith(("https://", "http://")) else repo["url"]
     return {"repo": repo["name"], "name": name.strip(), "about": about.strip(), "href": href}
 
 
@@ -58,12 +65,23 @@ def check_png(body: bytes) -> bytes:
     return body
 
 
-def get(url: str, parse: Any, token: str | None = None, **options: Any) -> Any:
+def read_pins(body: bytes) -> list[dict[str, Any]]:
+    answer = json.loads(body)
+    if answer.get("errors"):  # GraphQL reports these with a 200
+        raise ValueError(answer["errors"])
+    return [
+        r
+        for r in answer["data"]["user"]["pinnedItems"]["nodes"]
+        if r["owner"]["login"] == OWNER and not r["isPrivate"] and r["name"] not in ON_THE_PAGE
+    ]
+
+
+def get(url: str, parse: Any, data: bytes | None = None, token: str = "", **options: Any) -> Any:
     headers = {"User-Agent": USER_AGENT}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     body = fetch(
-        lambda: urllib.request.Request(url, headers=headers),
+        lambda: urllib.request.Request(url, data=data, headers=headers),
         stats=Stats(),
         label="GitHub",
         parse=parse,
@@ -89,19 +107,17 @@ def picture(repo: str, **options: Any) -> tuple[str, bytes] | None:
     return None
 
 
-def sync(data: pathlib.Path = DATA, token: str | None = None, **options: Any) -> None:
-    repos = [r for r in get(REPOS_URL, json.loads, token, **options) if TOPIC in r["topics"]]
+def sync(token: str, data: pathlib.Path = DATA, **options: Any) -> None:
+    repos = get(API_URL, read_pins, json.dumps({"query": PINS}).encode(), token, **options)
     if not repos:
-        print(f'No public repo has the topic "{TOPIC}"; keeping the projects as they are.')
+        print("No project is pinned; keeping the page as it is.")
         return
-    repos.sort(key=lambda r: r["created_at"])  # oldest first, so a new project goes last
     pictures = {r["name"]: picture(r["name"], **options) for r in repos}
 
     folder = data / "projects"
     folder.mkdir(exist_ok=True)
     for old in folder.iterdir():
-        if old.stem not in pictures or pictures[old.stem]:
-            old.unlink()
+        old.unlink()
     for name, found in pictures.items():
         if found:
             (folder / f"{name}{found[0]}").write_bytes(found[1])
@@ -112,6 +128,6 @@ def sync(data: pathlib.Path = DATA, token: str | None = None, **options: Any) ->
 
 if __name__ == "__main__":
     try:
-        sync(token=os.environ.get("GITHUB_TOKEN"))
+        sync(os.environ["GITHUB_TOKEN"])
     except (NotFound, RuntimeError) as e:
         sys.exit(f"::error::{e}")
