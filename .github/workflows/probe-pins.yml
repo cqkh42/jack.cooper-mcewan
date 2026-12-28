@@ -1,0 +1,16 @@
+name: Probe pins
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          python3 scripts/sync_projects.py; git status --short
+          echo "SNAP $(tar cz site/data/projects.json site/data/projects | base64 -w0)"
+          gh api graphql -f query='{user(login:"cqkh42"){pinnedItems(first:6){nodes{... on Repository{name isPrivate description homepageUrl owner{login}}}}}}'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
