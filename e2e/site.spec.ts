@@ -12,7 +12,8 @@ test('every page has the same header, marking where you are', async ({ page }) =
 test('the home page leads to the CV and each project', async ({ page }) => {
   await page.goto('/');
   const main = page.getByRole('main');
-  await expect(main.getByRole('link')).toHaveText([/^CV/, /^GitHub/, /Albums/, /K-means/, /Advent of Code/]);
+  await expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/cqkh42');
+  for (const name of [/^Albums/, /^K-means/, /^Advent of Code/]) await expect(main.getByRole('link', { name })).toBeVisible();
   await main.getByRole('link', { name: 'CV' }).click();
   await expect(page).toHaveURL('/cv');
   await page.goBack();
