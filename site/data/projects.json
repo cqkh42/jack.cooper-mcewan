@@ -1,14 +1,20 @@
 [
   {
+    "repo": "advent-of-code",
+    "name": "Advent of Code",
+    "about": "My Python solutions to the December puzzles.",
+    "href": "https://github.com/cqkh42/advent-of-code"
+  },
+  {
     "repo": "k_means",
     "name": "K-means clustering",
     "about": "Watch the algorithm sort points into groups, one step at a time.",
     "href": "https://cqkh42.github.io/k_means/"
   },
   {
-    "repo": "advent-of-code",
-    "name": "Advent of Code",
-    "about": "My Python solutions to the December puzzles.",
-    "href": "https://github.com/cqkh42/advent-of-code"
+    "repo": "llangvilla",
+    "name": "Llangvilla",
+    "about": "The scripts that build my Arch Linux desktop from scratch.",
+    "href": "https://github.com/cqkh42/llangvilla"
   }
 ]
