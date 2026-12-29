@@ -1,9 +1,16 @@
-/** The projects on the home page, best first. The first gets the wide card, with the album covers. */
-export const projects = [
-  { href: '/albums', name: 'Albums', about: '1,001 albums to hear, and what I’ve made of them so far.', art: 'covers' },
-  { href: 'https://cqkh42.github.io/k_means/', name: 'K-means clustering', about: 'Watch the algorithm sort points into groups, one step at a time.', art: 'clusters' },
-  { href: 'https://github.com/cqkh42/advent-of-code', name: 'Advent of Code', about: 'My Python solutions to the December puzzles.', art: 'tree' },
-] as const;
+import synced from './data/projects.json';
+
+/**
+ * The projects on the home page after Albums, which lives in this repo. They are the repos
+ * pinned on my GitHub profile: change them there, not in site/data/ (scripts/sync_projects.py copies them in daily).
+ */
+const svgs = import.meta.glob<string>('./data/projects/*.svg', { query: '?raw', import: 'default', eager: true });
+const pngs = import.meta.glob<string>('./data/projects/*.png', { query: '?url', import: 'default', eager: true });
+export const projects = synced.map(project => ({
+  ...project,
+  svg: svgs[`./data/projects/${project.repo}.svg`],
+  png: pngs[`./data/projects/${project.repo}.png`],
+}));
 
 /** Favourites from the albums page, on Spotify's CDN like the covers there. */
 const cover = (id: string) => `https://i.scdn.co/image/${id}`;

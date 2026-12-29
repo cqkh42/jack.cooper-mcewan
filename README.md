@@ -13,7 +13,7 @@ My site, [jack.cooper-mcewan.com](https://jack.cooper-mcewan.com): the home page
 - `site/layouts/Base.astro`, `site/components/SiteNav.astro`: the page shell every page shares, and the header on all but the home page.
 - `site/styles/theme.css`: the shared colours (dark and light), fonts and control styles.
 - `site/nav.ts`: the site's sections, shown in the header.
-- `site/projects.ts`: the projects on the home page.
+- `site/projects.ts`: the projects on the home page, from `site/data/projects.json` and `site/data/projects/` (see "Home page projects").
 - `site/albums/`: the albums page's scripts (`client/`), bar and styles.
 - `site/public/_headers`: the CSP, for the whole site. It allows no inline script or style.
 - `src/index.ts`: the Worker, which mounts each app's API ([Hono](https://hono.dev)) under its path. `src/albums/` is the albums API, on D1.
@@ -23,9 +23,22 @@ My site, [jack.cooper-mcewan.com](https://jack.cooper-mcewan.com): the home page
 
 ## Adding an app
 
-1. Add `site/pages/<app>.astro` using `Base`, a line in `site/nav.ts` for the header, and one in `site/projects.ts` for the home page.
+1. Add `site/pages/<app>.astro` using `Base`, a line in `site/nav.ts` for the header, and a card in `site/pages/index.astro` for the home page.
 2. If it needs an API, add `src/<app>/`, mount it in `src/index.ts`, and add `/<app>/api/*` to `run_worker_first` in `wrangler.jsonc`.
 3. If it stores data, give it a D1 database of its own, with its migrations in `migrations/<app>/`.
+
+## Home page projects
+
+Albums is part of this repo, so its card is written in `site/pages/index.astro`. The rest are my own public repos pinned on [my GitHub profile](https://github.com/cqkh42), in pin order (GitHub allows six). Pinning `albums` or this repo adds nothing, as Albums is already there:
+
+| On the card | In the repo |
+| --- | --- |
+| Whether it shows, and where | Its pin |
+| Name and blurb | The description, as `Name: blurb` |
+| Link | The website field, or the repo if that's empty |
+| Picture | The first of `logo.svg`, `logo.png`, `images/logo.svg` and `images/logo.png` on the default branch, shown whole on a 12:5 tile. An SVG that draws in `currentColor` follows the site's dark and light themes; it can't use `<style>` or `style="..."` (the CSP). With none of them, the last picture stays, or the tile shows the repo's name |
+
+`.github/workflows/sync-projects.yml` copies them into `site/data/` every day and commits any change to main, which deploys it. To see a change sooner, run it by hand from the Actions tab. The build reads only those copies, so it never depends on GitHub: if a read fails, or nothing is pinned, nothing changes. Don't edit the copies, as the next sync overwrites them.
 
 ## Moving over from cqkh42/cv and cqkh42/albums
 

@@ -1,4 +1,4 @@
-# Tooling for the Python scripts in scripts/ (the weekly 1001 sync). The scripts use the standard library only;
+# Tooling for the Python scripts in scripts/ (the syncs). The scripts use the standard library only;
 # ruff and pytest are for development and CI:  pip install ruff==0.16.9 pytest==9.1.1
 
 [tool.ruff]
