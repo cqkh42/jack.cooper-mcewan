@@ -1,8 +1,10 @@
 # Cloudflare's headers for the static files. Rules that match the same path add up (a header set by two
 # rules is joined with a comma), so each Cache-Control comes from exactly one rule. The CSP's cover hosts
 # must match COVERS in site/albums/client/albums.ts ("*.mzstatic.com" doesn't cover mzstatic.com itself).
+# static.cloudflareinsights.com is the Web Analytics script that Cloudflare adds to each page; it reports back to
+# /cdn-cgi/rum on this site, which connect-src 'self' already allows.
 /*
-  Content-Security-Policy: default-src 'self'; img-src 'self' https://i.scdn.co https://upload.wikimedia.org https://*.mzstatic.com https://mzstatic.com; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; img-src 'self' https://i.scdn.co https://upload.wikimedia.org https://*.mzstatic.com https://mzstatic.com; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
