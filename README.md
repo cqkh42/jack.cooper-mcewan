@@ -38,7 +38,7 @@ Albums is part of this repo, so its card is written in `site/pages/index.astro`.
 | Link | The website field, or the repo if that's empty |
 | Picture | `homepage.svg` or `homepage.png` in the root, 12:5. An SVG that draws in `currentColor` follows the site's dark and light themes; it can't use `<style>` or `style="..."` (the CSP). With neither file, the last picture stays, or the tile shows the repo's name |
 
-`.github/workflows/sync-projects.yml` copies them into `site/data/` every day and commits any change to main, which deploys it. To see a change sooner, run it by hand from the Actions tab. The build reads only those copies, so it never depends on GitHub: if a read fails, or nothing is pinned, nothing changes. Don't edit the copies, as the next sync overwrites them.
+`.github/workflows/sync-projects.yml` copies them into `site/data/` every day and commits any change to main, which deploys it. To see a change sooner, run it by hand from the Actions tab. The build reads only those copies, so it never depends on GitHub: if a read fails, or nothing is pinned, nothing changes. Don't edit the copies, as the next sync overwrites them. The exception is the picture of a repo that has none of its own, which can live only here: Llangvilla's does, as adding it there would take a release of that machine's config.
 
 ## Moving over from cqkh42/cv and cqkh42/albums
 
