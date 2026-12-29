@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 160" fill="currentColor">
+<!-- The site's home page in a browser window. -->
+<path opacity=".55" fill="none" stroke="currentColor" stroke-width="2" d="M92 160V36a12 12 0 0 1 12-12H280a12 12 0 0 1 12 12V160"/>
+<path opacity=".3" fill="none" stroke="currentColor" stroke-width="2" d="M92 46H292"/>
+<circle cx="106" cy="35" r="3"/>
+<circle cx="117" cy="35" r="3" opacity=".55"/>
+<circle cx="128" cy="35" r="3" opacity=".3"/>
+<rect x="116" y="62" width="92" height="7" rx="3.5"/>
+<rect x="116" y="76" width="64" height="7" rx="3.5"/>
+<g opacity=".55">
+<circle cx="120" cy="99" r="4"/>
+<circle cx="134" cy="99" r="4"/>
+<circle cx="148" cy="99" r="4"/>
+</g>
+<rect x="116" y="116" width="72" height="30" rx="5" opacity=".55"/>
+<rect x="196" y="116" width="72" height="30" rx="5" opacity=".3"/>
+<path opacity=".2" d="M116 160V159a5 5 0 0 1 5-5H183a5 5 0 0 1 5 5V160ZM196 160V159a5 5 0 0 1 5-5H263a5 5 0 0 1 5 5V160Z"/>
+</svg>

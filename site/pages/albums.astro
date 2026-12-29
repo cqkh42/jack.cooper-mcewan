@@ -10,10 +10,12 @@ import { name } from '../albums/name';
 import '../albums/albums.css';
 ---
 <Base title={name} description="Every album on the 1001 Albums Generator list, with my ratings">
-  <Fragment slot="head">
-    <link rel="preconnect" href="https://i.scdn.co">
+  <Fragment slot="icons">
     <link rel="icon" href={favicon.src}>
     <link rel="apple-touch-icon" href={touchIcon.src}>
+  </Fragment>
+  <Fragment slot="head">
+    <link rel="preconnect" href="https://i.scdn.co">
     <link rel="manifest" href="/albums/manifest.webmanifest">
     <meta name="apple-mobile-web-app-title" content={name}>
     <!-- As an iPhone app, draw under the status bar and notch. iOS reads these when the app is added. -->
