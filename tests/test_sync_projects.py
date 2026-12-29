@@ -84,8 +84,16 @@ def test_only_my_own_public_repos_count_and_albums_is_never_doubled(data: pathli
 
 
 def test_a_repo_with_no_picture_keeps_its_last_one(data: pathlib.Path) -> None:
-    run(data, pins(repo("old"), repo("new")), *[http_error(404)] * 4)
+    run(data, pins(repo("old"), repo("new")), *[http_error(404)] * 8)
     assert files(data) == ["old.svg"]
+
+
+def test_a_logo_in_the_root_comes_before_one_in_images(data: pathlib.Path) -> None:
+    opener = run(data, pins(repo("a")), *[http_error(404)] * 3, ok(PNG))
+    base = "https://raw.githubusercontent.com/cqkh42/a/HEAD/"
+    looked = [r.full_url.removeprefix(base) for r in opener.requests[1:]]
+    assert looked == ["logo.svg", "logo.png", "images/logo.svg", "images/logo.png"]
+    assert files(data) == ["a.png"]
 
 
 def test_a_new_picture_replaces_one_of_another_kind(data: pathlib.Path) -> None:

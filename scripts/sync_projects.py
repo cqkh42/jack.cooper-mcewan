@@ -4,7 +4,7 @@
 The projects are my own public repos pinned on my GitHub profile, in pin order. Each card comes from its repo:
   - name and blurb: the description, as "Name: blurb" (with no "Name: ", the name is the repo's own),
   - link: the website field, or else the repo,
-  - picture: homepage.svg or homepage.png in the repo's root. With neither, the last picture stays, and a repo
+  - picture: a logo file, the first of PICTURES the repo has. With none, the last picture stays, and a repo
     that never had one shows its name instead.
 
 Nothing is written unless everything was read, so a GitHub outage leaves the page as it was. So does having
@@ -29,8 +29,8 @@ API_URL = "https://api.github.com/graphql"  # pins aren't in the REST API
 PINS = """query($owner: String!) { user(login: $owner) { pinnedItems(first: 6, types: REPOSITORY) {
   nodes { ... on Repository { name description homepageUrl url isPrivate owner { login } } }
 } } }"""
-PICTURE_URL = f"https://raw.githubusercontent.com/{OWNER}/{{repo}}/HEAD/homepage{{ext}}"
-PICTURES = (".svg", ".png")  # the first one a repo has is used
+PICTURE_URL = f"https://raw.githubusercontent.com/{OWNER}/{{repo}}/HEAD/{{path}}"
+PICTURES = ("logo.svg", "logo.png", "images/logo.svg", "images/logo.png")
 USER_AGENT = "homepage-sync/1.0"
 DATA = ROOT / "site" / "data"
 
@@ -95,10 +95,11 @@ def get(url: str, parse: Any, data: bytes | None = None, token: str = "", **opti
 
 def picture(repo: str, **options: Any) -> tuple[str, bytes] | None:
     """The repo's picture as (extension, contents), or None if it has none."""
-    for ext in PICTURES:
+    for path in PICTURES:
+        ext = path[-4:]
         try:
             return ext, get(
-                PICTURE_URL.format(repo=repo, ext=ext), check_svg if ext == ".svg" else check_png, **options
+                PICTURE_URL.format(repo=repo, path=path), check_svg if ext == ".svg" else check_png, **options
             )
         except NotFound:
             continue
