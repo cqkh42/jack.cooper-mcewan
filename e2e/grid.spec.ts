@@ -93,6 +93,23 @@ test('on a phone, the controls come back after a search', async ({ page, isMobil
   await expect(page.locator('#filter')).toBeVisible();
 });
 
+test('the × clears the search, and leaves the focus as it was', async ({ page }) => {
+  await page.goto('/albums?q=album+011');
+  const search = page.locator('#q');
+  const clear = page.getByRole('button', { name: 'Clear search' });
+  await expect(tiles(page)).toHaveCount(1);
+  await clear.click();
+  await expect(tiles(page)).toHaveCount(300);
+  await expect(search).not.toBeFocused();
+  await expect(clear).toBeHidden();
+  await search.click();
+  await search.fill('album 012');
+  await expect(tiles(page)).toHaveCount(1);
+  await clear.click();
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+});
+
 test('says when nothing matches', async ({ page }) => {
   await page.goto('/albums?q=nothing+like+this');
   await expect(page.getByText('No matches')).toBeVisible();

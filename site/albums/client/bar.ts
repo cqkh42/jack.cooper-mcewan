@@ -8,6 +8,7 @@ const header = $('header');
 const order = $('#order');
 const zoom = $<HTMLInputElement>('#zoom');
 const search = $<HTMLInputElement>('#q');
+const clear = $('#clear');
 
 /* ---------- Order ---------- */
 
@@ -106,6 +107,12 @@ export function startBar() {
     if (!header.classList.contains('typing')) document.documentElement.style.setProperty('--bar-h', `${header.offsetHeight}px`);
   };
   if ('ResizeObserver' in window) new ResizeObserver(barHeight).observe(header); else barHeight();
+  clear.addEventListener('mousedown', e => e.preventDefault()); // leave the focus, and so the keyboard, as it was
+  clear.addEventListener('click', () => {
+    if (document.activeElement === clear) search.focus(); // pressed from the keyboard, and about to go
+    search.value = '';
+    search.dispatchEvent(new Event('input'));
+  });
   raiseSearch();
 }
 
@@ -131,7 +138,7 @@ function raiseSearch() {
     const t = e.changedTouches[0];
     if (!touched || !t || !e.cancelable || document.activeElement === search) return;
     if (Math.hypot(t.clientX - touched.clientX, t.clientY - touched.clientY) > 10) return; // a swipe
-    if (search.value && t.clientX > search.getBoundingClientRect().right - 40) return; // the × that clears it
+    if (clear.contains(e.target as Node)) return;
     e.preventDefault();
     if (phone.matches && vv.scale < 1.05) header.classList.add('typing'); // out of the keyboard's way before it opens
     search.focus({ preventScroll: true });
