@@ -168,9 +168,12 @@ function raiseSearch() {
   vv.addEventListener('resize', place);
   vv.addEventListener('scroll', place);
   search.addEventListener('focus', () => { least = Infinity; place(); });
-  // Wait a moment before bringing the bar back: the results move up as the box goes, and a tap on a
-  // cover (which is what takes the focus) would miss it.
-  search.addEventListener('blur', () => setTimeout(() => {
-    if (document.activeElement !== search) header.classList.remove('typing');
-  }, 300));
+  // The bar comes back at once, unless a tap on a cover took the focus: the results move up as the box goes,
+  // so wait for the tap to land first.
+  let tapped = -Infinity;
+  $('#grid').addEventListener('pointerdown', () => { tapped = performance.now(); }, { passive: true });
+  const lower = () => { if (document.activeElement !== search) header.classList.remove('typing'); };
+  search.addEventListener('blur', () => {
+    if (performance.now() - tapped < 500) setTimeout(lower, 300); else lower();
+  });
 }

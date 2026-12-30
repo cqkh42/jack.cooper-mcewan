@@ -79,6 +79,12 @@ test('on a phone, the controls come back after a search', async ({ page, isMobil
   await page.getByRole('button', { name: 'Done' }).tap();
   await expect(page.locator('#filter')).toBeVisible();
   await expect(page.locator('#fold')).toBeVisible();
+  // At once, with no moment where the box hangs over the page.
+  await search.tap();
+  expect(await page.evaluate(() => {
+    document.getElementById('done')?.click();
+    return document.querySelector('header')?.classList.contains('typing');
+  })).toBe(false);
   // The keyboard opens, then closes leaving the box focused.
   await search.tap();
   await page.setViewportSize({ width, height: height - 300 });
