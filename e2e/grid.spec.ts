@@ -56,7 +56,7 @@ test('on a phone, search is a button that opens a box at the top of the screen',
   await search.tap();
   await expect(search).toBeFocused();
   expect((await place()).y).toBeLessThan(60); // clear of the keyboard, however tall
-  expect((await place()).width).toBeGreaterThan(300);
+  expect((await place()).width).toBeGreaterThan(250);
   await expect(page.locator('#sort')).toBeHidden();
   await search.fill('album 011');
   await expect(tiles(page)).toHaveCount(1);
@@ -67,6 +67,24 @@ test('on a phone, search is a button that opens a box at the top of the screen',
   await expect(page.locator('#sort')).toBeVisible();
   expect((await place()).y).toBeGreaterThan(height / 2);
   expect((await place()).width).toBeGreaterThan(300);
+});
+
+test('on a phone, the controls come back after a search', async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.goto('/albums?sort=name');
+  const search = page.locator('#q');
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  await search.tap();
+  await expect(page.locator('#filter')).toBeHidden();
+  await page.getByRole('button', { name: 'Done' }).tap();
+  await expect(page.locator('#filter')).toBeVisible();
+  await expect(page.locator('#fold')).toBeVisible();
+  // The keyboard opens, then closes leaving the box focused.
+  await search.tap();
+  await page.setViewportSize({ width, height: height - 300 });
+  await expect(page.locator('#filter')).toBeHidden();
+  await page.setViewportSize({ width, height });
+  await expect(page.locator('#filter')).toBeVisible();
 });
 
 test('says when nothing matches', async ({ page }) => {

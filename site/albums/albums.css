@@ -272,15 +272,23 @@ header.folded .fold svg { transform: rotate(180deg); }
   }
   header.typing #q {
     height: 46px; padding-left: 42px; padding-right: 16px; border-radius: 23px; outline: none; pointer-events: auto;
-    background: var(--color-bar); border-color: rgb(var(--ink) / .14);
-    backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 4px 20px rgba(0, 0, 0, .35);
+    background: var(--color-bg); border-color: rgb(var(--ink) / .14);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .35);
   }
   header.typing :has(> #q) svg { left: 17px; z-index: 1; }
-  header.typing > :not(:has(#q)) { display: none; }
+  header.typing > :not(:has(#q), .done) { display: none; }
+  header.typing { flex-wrap: nowrap; gap: 8px; }
+  header.typing > .search { flex: 1; }
+  header.typing > .done {
+    display: block; flex: none; height: 46px; padding: 0 16px; border-radius: 23px; pointer-events: auto;
+    font-size: 15px; font-weight: 500; color: var(--color-text);
+    background: var(--color-bg); border: 1px solid rgb(var(--ink) / .14);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .35);
+  }
   header.typing > :has(#q) > span:first-child { display: none; }
 }
 @media (max-width: 600px) {
-  header > .search:not(:has(#q:placeholder-shown:not(:focus))) { flex-basis: 100%; } /* a row to itself */
+  header:not(.typing) > .search:not(:has(#q:placeholder-shown:not(:focus))) { flex-basis: 100%; } /* a row to itself */
 }
 /* In the app there are no site links for the pill to sit over, so make room above the results. */
 @media (display-mode: standalone) and (max-width: 600px), (display-mode: standalone) and (max-height: 520px) {

@@ -147,16 +147,27 @@ function raiseSearch() {
   const stay = () => { if (hold !== null && Math.abs(vv.pageTop - hold) > 1) window.scrollTo(0, hold); };
   addEventListener('scroll', stay, { passive: true });
 
+  // The bar comes back when the box loses focus: by the Done button, or once the keyboard has closed, which
+  // doesn't always take the focus with it. Only a change in height counts, as the height itself can be wrong.
+  $('#done').addEventListener('click', () => search.blur());
+  let least = Infinity, across = 0;
+  const keyboardClosed = () => {
+    if (vv.scale >= 1.05) return false; // zooming changes the height too
+    if (window.innerWidth !== across) { across = window.innerWidth; least = Infinity; } // turned round
+    least = Math.min(least, vv.height);
+    return vv.height - least > 120; // more than a browser toolbar
+  };
   // Keep the box in view if the screen pans, and leave a zoomed-in page alone.
   const place = () => {
     if (document.activeElement !== search) return;
+    if (phone.matches && keyboardClosed()) { search.blur(); return; }
     stay();
     header.classList.toggle('typing', phone.matches && vv.scale < 1.05);
     header.style.setProperty('--pan', `${Math.max(0, vv.offsetTop)}px`);
   };
   vv.addEventListener('resize', place);
   vv.addEventListener('scroll', place);
-  search.addEventListener('focus', place);
+  search.addEventListener('focus', () => { least = Infinity; place(); });
   // Wait a moment before bringing the bar back: the results move up as the box goes, and a tap on a
   // cover (which is what takes the focus) would miss it.
   search.addEventListener('blur', () => setTimeout(() => {
