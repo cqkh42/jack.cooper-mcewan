@@ -16,5 +16,11 @@
     "name": "Llangvilla",
     "about": "The scripts that build my Arch Linux desktop from scratch.",
     "href": "https://github.com/cqkh42/llangvilla"
+  },
+  {
+    "repo": "jack.cooper-mcewan",
+    "name": "jack.cooper-mcewan.com",
+    "about": "A whole website all about me, fancy that.",
+    "href": "https://github.com/cqkh42/jack.cooper-mcewan"
   }
 ]
