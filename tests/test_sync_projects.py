@@ -78,7 +78,7 @@ def test_pins_are_copied_in_order(data: pathlib.Path) -> None:
 
 def test_only_my_own_public_repos_count_and_albums_is_never_doubled(data: pathlib.Path) -> None:
     theirs = repo("theirs", owner={"login": "someone"})
-    skipped = [theirs, repo("secret", isPrivate=True), repo("jack.cooper-mcewan"), repo("albums")]
+    skipped = [theirs, repo("secret", isPrivate=True), repo("albums")]
     run(data, pins(*skipped, repo("a")), ok(SVG))
     assert files(data) == ["a.svg"]
 

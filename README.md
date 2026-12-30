@@ -11,6 +11,7 @@ My site, [jack.cooper-mcewan.com](https://jack.cooper-mcewan.com): the home page
 ## Layout
 
 - `site/layouts/Base.astro`, `site/components/SiteNav.astro`: the page shell every page shares, and the header on all but the home page.
+- `site/assets/`: the tab icon, and the picture shown when a page is shared (its words are part of the image). Albums has its own icon.
 - `site/styles/theme.css`: the shared colours (dark and light), fonts and control styles.
 - `site/nav.ts`: the site's sections, shown in the header.
 - `site/projects.ts`: the projects on the home page, from `site/data/projects.json` and `site/data/projects/` (see "Home page projects").
@@ -29,7 +30,7 @@ My site, [jack.cooper-mcewan.com](https://jack.cooper-mcewan.com): the home page
 
 ## Home page projects
 
-Albums is part of this repo, so its card is written in `site/pages/index.astro`. The rest are my own public repos pinned on [my GitHub profile](https://github.com/cqkh42), in pin order (GitHub allows six). Pinning `albums` or this repo adds nothing, as Albums is already there:
+Albums is part of this repo, so its card is written in `site/pages/index.astro`. The rest are my own public repos pinned on [my GitHub profile](https://github.com/cqkh42), in pin order (GitHub allows six). Pinning the old `albums` repo adds nothing, as Albums is already there:
 
 | On the card | In the repo |
 | --- | --- |

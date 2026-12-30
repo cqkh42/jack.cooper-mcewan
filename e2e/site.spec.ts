@@ -35,3 +35,21 @@ test('the CV comes from cv.yaml', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jack Cooper-McEwan');
   await expect(page.getByRole('heading', { name: 'Guy Carpenter' })).toBeVisible();
 });
+
+test('every page has an icon, and a title, text and picture for when it is shared', async ({ page }) => {
+  const site = 'https://jack.cooper-mcewan.com';
+  for (const path of ['/', '/cv', '/albums']) {
+    await page.goto(path);
+    const og = (name: string) => page.locator(`meta[property="og:${name}"]`).getAttribute('content');
+    expect(await og('title')).toBe(await page.title());
+    expect(await og('description')).toBeTruthy();
+    expect(await og('url')).toBe(site + path);
+    await expect(page.locator('link[rel="icon"]')).toHaveCount(1);
+    const icon = await page.locator('link[rel="icon"]').getAttribute('href');
+    const picture = (await og('image'))!;
+    expect(picture.startsWith(`${site}/`)).toBe(true);
+    for (const file of [icon!, picture.slice(site.length)]) {
+      expect(await page.evaluate(async url => (await fetch(url)).ok, file)).toBe(true);
+    }
+  }
+});

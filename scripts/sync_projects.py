@@ -24,7 +24,7 @@ from typing import Any
 from _common import ROOT, NotFound, Stats, clean_text, fetch
 
 OWNER = "cqkh42"
-ON_THE_PAGE = {"jack.cooper-mcewan", "albums"}  # Albums has its own card, so neither its old nor its new repo gets one
+ON_THE_PAGE = {"albums"}  # the old repo of the Albums page, which has its own card
 API_URL = "https://api.github.com/graphql"  # pins aren't in the REST API
 PINS = """query($owner: String!) { user(login: $owner) { pinnedItems(first: 6, types: REPOSITORY) {
   nodes { ... on Repository { name description homepageUrl url isPrivate owner { login } } }
