@@ -10,10 +10,9 @@ My site, [jack.cooper-mcewan.com](https://jack.cooper-mcewan.com): the home page
 
 ## Layout
 
-- `site/layouts/Base.astro`, `site/components/SiteNav.astro`: the page shell every page shares, and the header on all but the home page.
+- `site/layouts/Base.astro`, `site/components/SiteNav.astro`: the page shell and header every page shares.
 - `site/assets/`: the tab icon, and the picture shown when a page is shared (its words are part of the image). Albums has its own icon.
 - `site/styles/theme.css`: the shared colours (dark and light), fonts and control styles.
-- `site/nav.ts`: the site's sections, shown in the header.
 - `site/projects.ts`: the projects on the home page, from `site/data/projects.json` and `site/data/projects/` (see "Home page projects").
 - `site/albums/`: the albums page's scripts (`client/`), bar and styles.
 - `site/public/_headers`: the CSP, for the whole site. It allows no inline script or style.
@@ -24,7 +23,7 @@ My site, [jack.cooper-mcewan.com](https://jack.cooper-mcewan.com): the home page
 
 ## Adding an app
 
-1. Add `site/pages/<app>.astro` using `Base`, a line in `site/nav.ts` for the header, and a card in `site/pages/index.astro` for the home page.
+1. Add `site/pages/<app>.astro` using `Base`, and a card in `site/pages/index.astro` for the home page.
 2. If it needs an API, add `src/<app>/`, mount it in `src/index.ts`, and add `/<app>/api/*` to `run_worker_first` in `wrangler.jsonc`.
 3. If it stores data, give it a D1 database of its own, with its migrations in `migrations/<app>/`.
 

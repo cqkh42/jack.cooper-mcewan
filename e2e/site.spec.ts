@@ -4,16 +4,17 @@ import { expect, test } from './api';
 // Synced from GitHub, so the names can change without a pull request.
 const projects: { name: string; href: string }[] = JSON.parse(readFileSync('site/data/projects.json', 'utf8'));
 
-test('every page but the home page has the same header, marking where you are', async ({ page }) => {
-  for (const path of ['/cv', '/albums']) {
+test('every page has the same header, leading home and to the projects', async ({ page }) => {
+  for (const path of ['/', '/cv', '/albums']) {
     await page.goto(path);
-    const nav = page.getByRole('navigation', { name: 'Site' });
-    await expect(nav.getByRole('link')).toHaveText(['Jack Cooper-McEwan', 'CV', 'Albums']);
-    await expect(nav.locator('[aria-current]')).toHaveCount(1);
+    const links = page.getByRole('navigation', { name: 'Site' }).getByRole('link');
+    await expect(links).toHaveCount(2);
+    await expect(links.nth(0)).toHaveAccessibleName('Home');
+    await expect(links.nth(0)).toHaveAttribute('href', '/');
+    await links.nth(1).click();
+    await expect(page).toHaveURL('/#projects');
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeInViewport();
   }
-  await page.goto('/');
-  await expect(page).toHaveTitle('Jack Cooper-McEwan');
-  await expect(page.getByRole('navigation')).toHaveCount(0);
 });
 
 test('the home page leads to the CV and each project', async ({ page }) => {
