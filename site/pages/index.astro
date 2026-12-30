@@ -1,5 +1,5 @@
 ---
-// Who I am, where to find me, and my projects: Albums, then the ones in site/projects.ts.
+// Who I am, where to find me, my projects (Albums, then the ones in site/projects.ts), and a bit more about me.
 import Base from '../layouts/Base.astro';
 import { covers, projects } from '../projects';
 
@@ -46,5 +46,12 @@ const links = [
         </a></li>
       ))}
     </ul>
+    <p class="mt-9 mb-0"><a class="inline-flex min-h-11 items-center text-[16px] font-medium text-text no-underline underline-offset-4 hover:underline" href="https://github.com/cqkh42">There’s more on my GitHub</a></p>
+
+    <section class="mt-[clamp(48px,9vh,88px)] max-w-[36em] text-[17px] leading-relaxed text-pretty text-muted">
+      <h2 id="about" class="scroll-mt-5 mt-0 mb-4 text-[22px] font-medium tracking-[-.02em] text-text">About me</h2>
+      <p class="mt-0 mb-4">By day I’m a data engineer at Guy Carpenter in London, building apps and the data pipelines behind them. Before that I was a data scientist at Meta, JP Morgan and RELX, by way of an economics degree at Durham.</p>
+      <p class="m-0">Away from work I still like building things: puzzle solutions every December, the scripts that set up my desktop, and this site. I’m also working my way through 1,001 albums, and rating every one.</p>
+    </section>
   </main>
 </Base>

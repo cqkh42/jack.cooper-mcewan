@@ -4,23 +4,28 @@ import { expect, test } from './api';
 // Synced from GitHub, so the names can change without a pull request.
 const projects: { name: string; href: string }[] = JSON.parse(readFileSync('site/data/projects.json', 'utf8'));
 
-test('every page has the same header, leading home and to the projects', async ({ page }) => {
+test('every page has the same header, leading home, to the projects and to About', async ({ page }) => {
   for (const path of ['/', '/cv', '/albums']) {
     await page.goto(path);
     const links = page.getByRole('navigation', { name: 'Site' }).getByRole('link');
-    await expect(links).toHaveCount(2);
+    await expect(links).toHaveCount(3);
     await expect(links.nth(0)).toHaveAccessibleName('Home');
     await expect(links.nth(0)).toHaveAttribute('href', '/');
     await links.nth(1).click();
     await expect(page).toHaveURL('/#projects');
     await expect(page.getByRole('heading', { name: 'Projects' })).toBeInViewport();
+    await links.nth(2).click();
+    await expect(page).toHaveURL('/#about');
+    await expect(page.getByRole('heading', { name: 'About me' })).toBeInViewport();
   }
 });
 
 test('the home page leads to the CV and each project', async ({ page }) => {
   await page.goto('/');
   const main = page.getByRole('main');
-  await expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/cqkh42');
+  for (const name of ['GitHub', 'There’s more on my GitHub']) {
+    await expect(main.getByRole('link', { name, exact: true })).toHaveAttribute('href', 'https://github.com/cqkh42');
+  }
   await expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/jackcooper93');
   await expect(main.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:/);
   for (const { name, href } of projects) await expect(main.getByRole('link', { name })).toHaveAttribute('href', href);
