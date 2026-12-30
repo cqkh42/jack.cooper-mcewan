@@ -31,7 +31,7 @@ const links = [
         <span class="grid grid-cols-4 overflow-hidden rounded-xl bg-tile sm:grid-cols-8">
           {covers.map(src => <img class="block aspect-square w-full" src={src} alt="" width="300" height="300">)}
         </span>
-        <span class="mt-3.5 block text-[17px] font-medium tracking-[-.01em] underline-offset-4 group-hover:underline">Albums</span>
+        <span class="mt-3.5 block text-[17px] lowercase font-medium tracking-[-.01em] underline-offset-4 group-hover:underline">Albums</span>
         <span class="mt-0.5 block text-[16px] leading-normal text-muted">1,001 albums to hear, and what I’ve made of them so far.</span>
       </a></li>
       {projects.map(({ repo, href, name, about, svg, png }) => (
@@ -41,7 +41,7 @@ const links = [
               : png ? <img class="object-contain" src={png} alt="">
               : <span class="grid! place-items-center px-5 text-[22px] font-medium tracking-[-.02em] text-muted">{repo}</span>}
           </span>
-          <span class="mt-3.5 block text-[17px] font-medium tracking-[-.01em] underline-offset-4 group-hover:underline">{name}</span>
+          <span class="mt-3.5 block text-[17px] lowercase font-medium tracking-[-.01em] underline-offset-4 group-hover:underline">{name}</span>
           <span class="mt-0.5 block text-[16px] leading-normal text-muted">{about}</span>
         </a></li>
       ))}
