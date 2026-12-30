@@ -46,6 +46,29 @@ test('opens to the view in the URL', async ({ page }) => {
   await expect(page.locator('#q')).toHaveValue('album');
 });
 
+test('on a phone, search is a button that opens a box at the top of the screen', async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.goto('/albums?sort=name');
+  const search = page.locator('#q');
+  const place = async () => (await search.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+  const { height } = page.viewportSize() ?? { height: 0 };
+  expect((await place()).width).toBeLessThan(50);
+  await search.tap();
+  await expect(search).toBeFocused();
+  expect((await place()).y).toBeLessThan(60); // clear of the keyboard, however tall
+  expect((await place()).width).toBeGreaterThan(300);
+  await expect(page.locator('#sort')).toBeHidden();
+  await search.fill('album 011');
+  await expect(tiles(page)).toHaveCount(1);
+  // A tap on the result opens it, and the bar comes back, still showing the search.
+  await tiles(page).first().tap();
+  await expect(card(page)).toContainText('Album 011');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#sort')).toBeVisible();
+  expect((await place()).y).toBeGreaterThan(height / 2);
+  expect((await place()).width).toBeGreaterThan(300);
+});
+
 test('says when nothing matches', async ({ page }) => {
   await page.goto('/albums?q=nothing+like+this');
   await expect(page.getByText('No matches')).toBeVisible();

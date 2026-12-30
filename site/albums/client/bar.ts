@@ -1,5 +1,5 @@
-// The bar's own workings: the order buttons, the size slider, folding away, and riding on the on-screen
-// keyboard while searching. What the sort, filter and search do is in main.ts.
+// The bar's own workings: the order buttons, the size slider, folding away, and moving the search box
+// to the top of a phone's screen while searching. What the sort, filter and search do is in main.ts.
 import type { Grid } from './grid';
 import { $, el, icon, store } from './util';
 import type { Sort, View } from './view';
@@ -106,19 +106,20 @@ export function startBar() {
     if (!header.classList.contains('typing')) document.documentElement.style.setProperty('--bar-h', `${header.offsetHeight}px`);
   };
   if ('ResizeObserver' in window) new ResizeObserver(barHeight).observe(header); else barHeight();
-  liftSearch();
+  raiseSearch();
 }
 
 /* ---------- Searching on a phone ---------- */
 
-// On phones the bar is at the bottom, where the on-screen keyboard would cover the search box (it
-// shrinks the visual viewport, not the page). While searching, lift the bar onto the keyboard and
-// cut it down to the search box (.typing), leaving room for the results.
-function liftSearch() {
+// On phones the bar is at the bottom, where the on-screen keyboard would cover the search box. While
+// searching, show only the box (.typing), at the top of the screen. It doesn't sit on the keyboard, because
+// an iPhone home screen app can't be relied on to say how tall that is with its bar of arrows.
+const phone = matchMedia('(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 520px)');
+function raiseSearch() {
   const vv = window.visualViewport;
   if (!vv) return;
-  // iOS scrolls the page to bring a focused field clear of the keyboard, which the bar does for
-  // itself. Focusing with preventScroll stops that; where it doesn't, put the page back while the
+  // iOS scrolls the page to bring a focused field clear of the keyboard, which moving the box
+  // does already. Focusing with preventScroll stops that; where it doesn't, put the page back while the
   // keyboard slides up, until the page is touched or something is typed.
   let hold: number | null = null;
   let holdTimer = 0;
@@ -132,6 +133,7 @@ function liftSearch() {
     if (Math.hypot(t.clientX - touched.clientX, t.clientY - touched.clientY) > 10) return; // a swipe
     if (search.value && t.clientX > search.getBoundingClientRect().right - 40) return; // the × that clears it
     e.preventDefault();
+    if (phone.matches && vv.scale < 1.05) header.classList.add('typing'); // out of the keyboard's way before it opens
     search.focus({ preventScroll: true });
   });
   search.addEventListener('focus', () => {
@@ -145,25 +147,19 @@ function liftSearch() {
   const stay = () => { if (hold !== null && Math.abs(vv.pageTop - hold) > 1) window.scrollTo(0, hold); };
   addEventListener('scroll', stay, { passive: true });
 
-  const lift = () => {
+  // Keep the box in view if the screen pans, and leave a zoomed-in page alone.
+  const place = () => {
+    if (document.activeElement !== search) return;
     stay();
-    const covered = document.documentElement.clientHeight - vv.height - vv.offsetTop;
-    const open = document.activeElement === search && vv.scale < 1.05
-      && document.documentElement.clientHeight - vv.height > 120; // more than a browser toolbar
-    header.classList.toggle('typing', open);
-    const up = `${open ? Math.max(0, covered) : 0}px`;
-    if (header.style.getPropertyValue('--keyboard') !== up) header.style.setProperty('--keyboard', up);
+    header.classList.toggle('typing', phone.matches && vv.scale < 1.05);
+    header.style.setProperty('--pan', `${Math.max(0, vv.offsetTop)}px`);
   };
-  // Measure on every frame while searching: iOS doesn't announce every change (its ✓ bar arrives
-  // after the keyboard), and one missed leaves the box hidden behind it.
-  let following = 0;
-  const follow = () => {
-    cancelAnimationFrame(following);
-    lift();
-    if (document.activeElement === search) following = requestAnimationFrame(follow);
-  };
-  vv.addEventListener('resize', lift);
-  vv.addEventListener('scroll', lift);
-  search.addEventListener('focus', follow);
-  search.addEventListener('blur', follow);
+  vv.addEventListener('resize', place);
+  vv.addEventListener('scroll', place);
+  search.addEventListener('focus', place);
+  // Wait a moment before bringing the bar back: the results move up as the box goes, and a tap on a
+  // cover (which is what takes the focus) would miss it.
+  search.addEventListener('blur', () => setTimeout(() => {
+    if (document.activeElement !== search) header.classList.remove('typing');
+  }, 300));
 }

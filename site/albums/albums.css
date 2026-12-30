@@ -225,7 +225,7 @@ header.folded .fold svg { transform: rotate(180deg); }
   }
 
   header {
-    position: fixed; inset: auto 0 var(--keyboard, 0px);
+    position: fixed; inset: auto 0 0;
     padding-top: 14px; padding-bottom: max(12px, calc(var(--safe-b) + 4px));
     border-top: 1px solid var(--color-line); border-bottom: 0;
   }
@@ -255,9 +255,19 @@ header.folded .fold svg { transform: rotate(180deg); }
   }
   #bleed img.in { opacity: 1; }
 
-  /* Searching: no bar, just the box as a floating pill, to match iOS's own above the keyboard. */
+  /* The search box is only a button until it's used or holds a search: typing happens at the top of the
+     screen (below). It goes beside the sort, which leaves two rows of controls. */
+  header > .search { order: -1; }
+  header > :has(#sort), header > :has(#order) { order: -2; }
+  header > .search:has(#q:placeholder-shown:not(:focus)) { flex: none; width: 44px; }
+  #q:placeholder-shown:not(:focus) { padding: 0; cursor: pointer; }
+  #q:placeholder-shown:not(:focus)::placeholder { color: transparent; }
+  header:not(.typing) :has(> #q:placeholder-shown:not(:focus)) svg { left: 14px; color: var(--color-text); }
+
+  /* Searching: no bar, just the box as a floating pill at the top of the screen, clear of the keyboard. */
   header.typing {
-    padding: 0 15px 2px; border: 0; background: none; box-shadow: none; backdrop-filter: none;
+    inset: calc(var(--pan, 0px) + var(--safe-t) + 2px) 0 auto; animation: none;
+    padding: 0 12px; border: 0; background: none; box-shadow: none; backdrop-filter: none;
     pointer-events: none;
   }
   header.typing #q {
@@ -268,6 +278,14 @@ header.folded .fold svg { transform: rotate(180deg); }
   header.typing :has(> #q) svg { left: 17px; z-index: 1; }
   header.typing > :not(:has(#q)) { display: none; }
   header.typing > :has(#q) > span:first-child { display: none; }
+}
+@media (max-width: 600px) {
+  header > .search:not(:has(#q:placeholder-shown:not(:focus))) { flex-basis: 100%; } /* a row to itself */
+}
+/* In the app there are no site links for the pill to sit over, so make room above the results. */
+@media (display-mode: standalone) and (max-width: 600px), (display-mode: standalone) and (max-height: 520px) {
+  header.typing:has(#q:not(:placeholder-shown)) ~ main { padding-top: calc(var(--safe-t) + 56px); }
+  header.typing:has(#q:not(:placeholder-shown)) ~ main #bleed { visibility: hidden; }
 }
 
 @keyframes slide-up { from { transform: translateY(100%); } }
