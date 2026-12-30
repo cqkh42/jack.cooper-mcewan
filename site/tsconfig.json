@@ -13,5 +13,5 @@
     "noEmit": true,
     "isolatedModules": true
   },
-  "include": ["albums/client", "nav.ts"]
+  "include": ["albums/client"]
 }
