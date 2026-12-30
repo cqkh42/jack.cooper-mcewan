@@ -1,5 +1,6 @@
 ---
 // Who I am, where to find me, my projects (Albums, then the ones in site/projects.ts), and a bit more about me.
+import ArrowLink from '../components/ArrowLink.astro';
 import Base from '../layouts/Base.astro';
 import { covers, projects } from '../projects';
 
@@ -22,7 +23,7 @@ const links = [
           <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={icon} /></svg>
         </a></li>
       ))}
-      <li><a class="flex min-h-11 items-center px-2 text-[16px] font-medium text-text no-underline underline-offset-4 hover:underline" href="/cv">Read my CV</a></li>
+      <li class="pl-2"><ArrowLink href="/cv">Read my CV</ArrowLink></li>
     </ul>
 
     <h2 id="projects" class="scroll-mt-5 mt-[clamp(56px,10vh,96px)] mb-5 text-[22px] font-medium tracking-[-.02em]">projects</h2>
@@ -46,12 +47,13 @@ const links = [
         </a></li>
       ))}
     </ul>
-    <p class="mt-9 mb-0"><a class="inline-flex min-h-11 items-center text-[16px] font-medium text-text no-underline underline-offset-4 hover:underline" href="https://github.com/cqkh42">There’s more on my GitHub</a></p>
+    <p class="mt-9 mb-0"><ArrowLink href="https://github.com/cqkh42">There’s more on my GitHub</ArrowLink></p>
 
-    <section class="mt-[clamp(48px,9vh,88px)] max-w-[36em] text-[17px] leading-relaxed text-pretty text-muted">
+    <section class="mt-[clamp(48px,9vh,88px)] max-w-[36em] text-[clamp(18px,2vw,19px)] leading-relaxed text-pretty text-text/85">
       <h2 id="about" class="scroll-mt-5 mt-0 mb-4 text-[22px] font-medium tracking-[-.02em] text-text">about me</h2>
       <p class="mt-0 mb-4 last:mb-0">I’m an economist turned data scientist turned AI engineer turned data engineer (via another go around of data science). I’ve spent the last 10+ years building data-driven apps and machine learning models that help people make better decisions, automate routine processes, and get more out of their data.</p>
-      <p class="mt-0 mb-4 last:mb-0">I’m currently the Data Engineering Lead for Marsh Re’s Global Specialties London, managing a team of three data engineers and owning the transformation of the organisation through modern data and software practices (RIP Excel and VBA). This means building full-stack solutions and working with our senior leaders to set the strategy, direction, and structure of the organisation. My career has led me through finance, big tech and a few less obvious places (ask me anything about scraping crop drilling data from tractors).</p>
+      <p class="mt-0 mb-4 last:mb-0">I’m currently the Data Engineering Lead for Marsh Re’s Global Specialties London, managing a team of three data engineers and owning the transformation of the organisation through modern data and software practices (RIP Excel and VBA). This means building full-stack solutions and working with our senior leaders to set the strategy, direction, and structure of the organisation.</p>
+      <p class="mt-0 mb-4 last:mb-0">My career has led me through finance, big tech and a few less obvious places (ask me anything about scraping crop drilling data from tractors).</p>
       <p class="mt-0 mb-4 last:mb-0">It took me a few roles and even more years to realise what I’m good at: building robust, well-designed solutions to complex problems. Whether it’s organisational, technological or procedural, I enjoy leaving the campsite cleaner than I found it and making sure it stays that way.</p>
     </section>
   </main>
