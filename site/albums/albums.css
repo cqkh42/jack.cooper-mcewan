@@ -12,6 +12,9 @@
 
 /* The site's links and the bar below them read as one header: the same background, and no line between. */
 .site-nav { background: var(--color-bar); border-bottom: 0; }
+/* As wide as the bar, not the other pages' column. */
+.site-nav > div { max-width: none; }
+@media (max-width: 600px) { .site-nav > div { padding-inline: max(12px, var(--safe-l)) max(12px, var(--safe-r)); } }
 
 /* Opened from the home screen the albums are an app of their own, without the site's links. */
 @media (display-mode: standalone) { .site-nav { display: none; } }
