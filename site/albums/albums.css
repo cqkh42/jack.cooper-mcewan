@@ -257,6 +257,10 @@ header.folded .fold svg { transform: rotate(180deg); }
 
   /* The search box is only a button until it's used or holds a search: typing happens at the top of the
      screen (below). It goes beside the sort, which leaves two rows of controls. */
+  html { --search-t: calc(var(--safe-t) + 2px); }
+  /* The blur iOS 26 draws behind the status bar covers the page's own controls too, and fades out 36px below
+     it (measured on an iPhone). There's no status bar over the page in a browser tab, so no gap. */
+  @supports (anchor-name: --a) { html { --search-t: calc(var(--safe-t) + clamp(2px, var(--safe-t), 38px)); } }
   header > .search { order: -1; }
   header > :has(#sort), header > :has(#order) { order: -2; }
   header:not(.typing) > .search:has(#q:placeholder-shown:not(:focus)) { flex: none; width: 44px; }
@@ -266,7 +270,7 @@ header.folded .fold svg { transform: rotate(180deg); }
 
   /* Searching: no bar, just the box as a floating pill at the top of the screen, clear of the keyboard. */
   header.typing {
-    inset: calc(var(--pan, 0px) + var(--safe-t) + 2px) 0 auto; animation: none;
+    inset: calc(var(--pan, 0px) + var(--search-t)) 0 auto; animation: none;
     padding: 0 12px; border: 0; background: none; box-shadow: none; backdrop-filter: none;
     pointer-events: none;
   }
@@ -293,7 +297,7 @@ header.folded .fold svg { transform: rotate(180deg); }
 }
 /* In the app there are no site links for the pill to sit over, so make room above the results. */
 @media (display-mode: standalone) and (max-width: 600px), (display-mode: standalone) and (max-height: 520px) {
-  header.typing:has(#q:not(:placeholder-shown)) ~ main { padding-top: calc(var(--safe-t) + 56px); }
+  header.typing:has(#q:not(:placeholder-shown)) ~ main { padding-top: calc(var(--search-t) + 54px); }
   header.typing:has(#q:not(:placeholder-shown)) ~ main #bleed { visibility: hidden; }
 }
 
