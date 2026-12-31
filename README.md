@@ -5,7 +5,7 @@ My site, [jack.cooper-mcewan.com](https://jack.cooper-mcewan.com): the home page
 | Path | What | Where |
 | --- | --- | --- |
 | `/` | Home | `site/pages/index.astro` |
-| `/cv` | CV | `site/pages/cv.astro`, from `site/data/cv.yaml` |
+| `/cv` | CV, with print styles and buttons that copy a section as plain text | `site/pages/cv.astro`, from `site/data/cv.yaml` |
 | `/albums` | Every cover in the [1001 Albums Generator](https://1001albumsgenerator.com) pool, with my ratings | `site/pages/albums.astro`, `site/albums/`, `src/albums/` |
 
 ## Layout
@@ -13,6 +13,7 @@ My site, [jack.cooper-mcewan.com](https://jack.cooper-mcewan.com): the home page
 - `site/layouts/Base.astro`, `site/components/SiteNav.astro`: the page shell and header every page shares.
 - `site/assets/`: the tab icon, and the picture shown when a page is shared (its words are part of the image). Albums has its own icon.
 - `site/styles/theme.css`: the shared colours (dark and light), fonts and control styles.
+- `site/links.ts`: my GitHub, LinkedIn and email links, for the home page and the CV.
 - `site/projects.ts`: the projects on the home page, from `site/data/projects.json` and `site/data/projects/` (see "Home page projects").
 - `site/albums/`: the albums page's scripts (`client/`), bar and styles.
 - `site/public/_headers`: the CSP, for the whole site. It allows no inline script or style.
