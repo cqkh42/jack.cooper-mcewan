@@ -259,9 +259,9 @@ header.folded .fold svg { transform: rotate(180deg); }
      screen (below). It goes beside the sort, which leaves two rows of controls. */
   header > .search { order: -1; }
   header > :has(#sort), header > :has(#order) { order: -2; }
-  header > .search:has(#q:placeholder-shown:not(:focus)) { flex: none; width: 44px; }
-  #q:placeholder-shown:not(:focus) { padding: 0; cursor: pointer; }
-  #q:placeholder-shown:not(:focus)::placeholder { color: transparent; }
+  header:not(.typing) > .search:has(#q:placeholder-shown:not(:focus)) { flex: none; width: 44px; }
+  header:not(.typing) #q:placeholder-shown:not(:focus) { padding: 0; cursor: pointer; }
+  header:not(.typing) #q:placeholder-shown:not(:focus)::placeholder { color: transparent; }
   header:not(.typing) :has(> #q:placeholder-shown:not(:focus)) svg { left: 14px; color: var(--color-text); }
 
   /* Searching: no bar, just the box as a floating pill at the top of the screen, clear of the keyboard. */

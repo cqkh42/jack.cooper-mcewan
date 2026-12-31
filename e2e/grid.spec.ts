@@ -89,8 +89,42 @@ test('on a phone, the controls come back after a search', async ({ page, isMobil
   await search.tap();
   await page.setViewportSize({ width, height: height - 300 });
   await expect(page.locator('#filter')).toBeHidden();
+  await page.waitForTimeout(1100);
+  await page.setViewportSize({ width, height: height - 340 });
   await page.setViewportSize({ width, height });
   await expect(page.locator('#filter')).toBeVisible();
+});
+
+test('on a phone, search never gets stuck half open', async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.goto('/albums?sort=name');
+  const search = page.locator('#q');
+  const done = page.getByRole('button', { name: 'Done' });
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  // When the whole page loses focus, as when switching apps, the box is told so but is still the active element.
+  await search.tap();
+  await expect(done).toBeVisible();
+  await search.evaluate(q => q.dispatchEvent(new FocusEvent('blur')));
+  await expect(done).toBeHidden();
+  await expect(page.locator('#filter')).toBeVisible();
+  // It opens again after that.
+  await search.tap();
+  await expect(done).toBeVisible();
+  // While it waits for a tap on a cover to land, it stays a whole box.
+  expect(await page.evaluate(() => {
+    document.getElementById('grid')?.dispatchEvent(new PointerEvent('pointerdown'));
+    document.getElementById('q')?.blur();
+    return document.getElementById('q')?.offsetWidth;
+  })).toBeGreaterThan(200);
+  await expect(done).toBeHidden();
+  // Reopened while the last keyboard is still sliding away, it isn't taken for closed.
+  await page.setViewportSize({ width, height: height - 300 });
+  await search.tap();
+  await page.setViewportSize({ width, height });
+  await page.waitForTimeout(100);
+  await page.setViewportSize({ width, height: height - 300 });
+  await expect(done).toBeVisible();
+  await expect(search).toBeFocused();
 });
 
 test('the × clears the search, and leaves the focus as it was', async ({ page }) => {

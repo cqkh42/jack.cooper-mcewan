@@ -131,17 +131,40 @@ function raiseSearch() {
   let hold: number | null = null;
   let holdTimer = 0;
   const release = () => { hold = null; clearTimeout(holdTimer); };
+
+  // Whether the box is at the top is only ever changed by open() and close(). It isn't worked out from what has
+  // the focus: when the page itself loses it (switching apps, say), the box gets a blur but stays the active element.
+  let opened = false;
+  let openedAt = 0;
+  let closing = 0;
+  function open() {
+    clearTimeout(closing);
+    if (opened || !phone.matches || (vv?.scale ?? 1) >= 1.05) return; // leave a zoomed-in page alone
+    opened = true;
+    openedAt = performance.now();
+    header.classList.add('typing');
+    place();
+  }
+  function close() {
+    clearTimeout(closing);
+    opened = false;
+    header.classList.remove('typing');
+    search.blur();
+  }
+
   const box = search.closest('label') as HTMLLabelElement;
   let touched: Touch | null = null;
   box.addEventListener('touchstart', e => { touched = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
   box.addEventListener('touchend', e => {
     const t = e.changedTouches[0];
-    if (!touched || !t || !e.cancelable || document.activeElement === search) return;
+    if (!touched || !t || !e.cancelable || opened) return;
     if (Math.hypot(t.clientX - touched.clientX, t.clientY - touched.clientY) > 10) return; // a swipe
     if (clear.contains(e.target as Node)) return;
     e.preventDefault();
-    if (phone.matches && vv.scale < 1.05) header.classList.add('typing'); // out of the keyboard's way before it opens
+    search.blur(); // in case it kept the focus without a keyboard, when focusing it again would do nothing
+    open(); // out of the keyboard's way before it comes up
     search.focus({ preventScroll: true });
+    if (document.activeElement !== search) close();
   });
   search.addEventListener('focus', () => {
     release();
@@ -154,33 +177,32 @@ function raiseSearch() {
   const stay = () => { if (hold !== null && Math.abs(vv.pageTop - hold) > 1) window.scrollTo(0, hold); };
   addEventListener('scroll', stay, { passive: true });
 
-  // The bar comes back when the box loses focus: by the Done button, or once the keyboard has closed, which
-  // doesn't always take the focus with it. Only a change in height counts, as the height itself can be wrong.
-  $('#done').addEventListener('click', () => search.blur());
-  let least = Infinity, across = 0;
+  // The keyboard can close without taking the focus with it. Only a change in height tells, as the height itself
+  // can be wrong, and only once it has settled: the last keyboard may still be sliding away as this one opens.
+  let least = 0, across = 0;
   const keyboardClosed = () => {
-    if (vv.scale >= 1.05) return false; // zooming changes the height too
-    if (window.innerWidth !== across) { across = window.innerWidth; least = Infinity; } // turned round
-    least = Math.min(least, vv.height);
-    return vv.height - least > 120; // more than a browser toolbar
+    if (window.innerWidth !== across) { across = window.innerWidth; openedAt = performance.now(); } // turned round
+    const settling = performance.now() - openedAt < 1000;
+    least = settling ? vv.height : Math.min(least, vv.height);
+    return vv.scale < 1.05 && vv.height - least > 120; // more than a browser toolbar
   };
-  // Keep the box in view if the screen pans, and leave a zoomed-in page alone.
-  const place = () => {
-    if (document.activeElement !== search) return;
-    if (phone.matches && keyboardClosed()) { search.blur(); return; }
+  function place() {
+    if (!opened || !vv) return;
+    if (keyboardClosed()) { close(); return; }
     stay();
-    header.classList.toggle('typing', phone.matches && vv.scale < 1.05);
-    header.style.setProperty('--pan', `${Math.max(0, vv.offsetTop)}px`);
-  };
+    header.style.setProperty('--pan', `${Math.max(0, vv.offsetTop)}px`); // keep the box in view if the screen pans
+  }
   vv.addEventListener('resize', place);
   vv.addEventListener('scroll', place);
-  search.addEventListener('focus', () => { least = Infinity; place(); });
-  // The bar comes back at once, unless a tap on a cover took the focus: the results move up as the box goes,
-  // so wait for the tap to land first.
+
+  search.addEventListener('focus', open);
+  $('#done').addEventListener('click', close);
+  // Close at once, unless a tap on a cover took the focus: the results move up as the box goes, so let the
+  // tap land first.
   let tapped = -Infinity;
   $('#grid').addEventListener('pointerdown', () => { tapped = performance.now(); }, { passive: true });
-  const lower = () => { if (document.activeElement !== search) header.classList.remove('typing'); };
   search.addEventListener('blur', () => {
-    if (performance.now() - tapped < 500) setTimeout(lower, 300); else lower();
+    if (!opened) return;
+    if (performance.now() - tapped < 500) closing = window.setTimeout(close, 300); else close();
   });
 }
