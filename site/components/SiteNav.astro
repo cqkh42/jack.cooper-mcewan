@@ -1,6 +1,7 @@
 ---
 // The header on every page. It scrolls away with the page, so apps can have sticky bars of their own.
 // (A <nav>, not a <header>: the albums page styles its own bar as the page's <header>.)
+const onAlbums = Astro.url.pathname.startsWith('/albums');
 ---
 <nav class="site-nav pt-[calc(var(--safe-t)+6px)] pb-1.5 print:hidden" aria-label="Site">
   <div class="mx-auto flex max-w-[840px] items-center gap-1.5 pr-[max(20px,var(--safe-r))] pl-[max(20px,var(--safe-l))]">
@@ -9,5 +10,6 @@
     </a>
     <a class="flex min-h-11 items-center px-1.5 text-[15px] text-muted no-underline transition-colors hover:text-text" href="/#projects">projects</a>
     <a class="flex min-h-11 items-center px-1.5 text-[15px] text-muted no-underline transition-colors hover:text-text" href="/#about">about me</a>
+    <a class="flex min-h-11 items-center px-1.5 text-[15px] text-muted no-underline transition-colors hover:text-text aria-[current=page]:text-text" href="/albums" aria-current={onAlbums ? 'page' : undefined}>albums</a>
   </div>
 </nav>

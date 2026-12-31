@@ -4,11 +4,11 @@ import { expect, test } from './api';
 // Synced from GitHub, so the names can change without a pull request.
 const projects: { name: string; href: string }[] = JSON.parse(readFileSync('site/data/projects.json', 'utf8'));
 
-test('every page has the same header, leading home, to the projects and to About', async ({ page }) => {
+test('every page has the same header, leading home, to the projects, to About and to Albums', async ({ page }) => {
   for (const path of ['/', '/cv', '/albums']) {
     await page.goto(path);
     const links = page.getByRole('navigation', { name: 'Site' }).getByRole('link');
-    await expect(links).toHaveCount(3);
+    await expect(links).toHaveCount(4);
     await expect(links.nth(0)).toHaveAccessibleName('Home');
     await expect(links.nth(0)).toHaveAttribute('href', '/');
     await links.nth(1).click();
@@ -17,6 +17,10 @@ test('every page has the same header, leading home, to the projects and to About
     await links.nth(2).click();
     await expect(page).toHaveURL('/#about');
     await expect(page.getByRole('heading', { name: 'About me' })).toBeInViewport();
+    await expect(links.nth(3)).not.toHaveAttribute('aria-current');
+    await links.nth(3).click();
+    await expect(page).toHaveURL('/albums');
+    await expect(links.nth(3)).toHaveAttribute('aria-current', 'page');
   }
 });
 
