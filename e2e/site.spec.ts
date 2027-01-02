@@ -48,6 +48,30 @@ test('the CV comes from cv.yaml', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Guy Carpenter' })).toBeVisible();
 });
 
+test('the CV copies out as plain text, ready for a form', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/cv');
+  const job = page.getByRole('article').filter({ has: page.getByRole('listitem') }).first();
+  const button = job.getByRole('button');
+  await button.click();
+  await expect(button).toHaveText('copied');
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  const bullets = await job.getByRole('listitem').allTextContents();
+  expect(copied.endsWith(bullets.map(b => `- ${b}`).join('\n'))).toBe(true);
+  expect(copied).not.toContain('copied');
+});
+
+test('the CV prints with contact details and without the page’s controls', async ({ page }) => {
+  await page.goto('/cv');
+  const print = page.getByRole('button', { name: 'print or save as PDF' });
+  await expect(print).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(print).toBeHidden();
+  await expect(page.getByRole('navigation', { name: 'Site' })).toBeHidden();
+  await expect(page.getByRole('button')).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('link', { name: /@/ })).toBeVisible();
+});
+
 test('every page has an icon, and a title, text and picture for when it is shared', async ({ page }) => {
   const site = 'https://jack.cooper-mcewan.com';
   for (const path of ['/', '/cv', '/albums']) {
